@@ -2,8 +2,8 @@ mod cme_error;
 mod cms_error;
 mod connection_error;
 
-pub use cme_error::CmeError;
-pub use cms_error::CmsError;
+pub use cme_error::{CmeError, RawCmeError};
+pub use cms_error::{CmsError, RawCmsError};
 pub use connection_error::ConnectionError;
 use thiserror::Error;
 
@@ -36,10 +36,10 @@ pub enum InternalError<'a> {
     Error,
     /// GSM Equipment related error
     #[error("GSM Equipment related error")]
-    CmeError(CmeError),
+    CmeError(RawCmeError),
     /// GSM Network related error
     #[error("GSM Network related error")]
-    CmsError(CmsError),
+    CmsError(RawCmsError),
     /// Connection Error
     #[error("Connection Error")]
     ConnectionError(ConnectionError),
@@ -102,10 +102,10 @@ pub enum Error {
     Error,
     /// GSM Equipment related error
     #[error("GSM Equipment related error")]
-    CmeError(CmeError),
+    CmeError(RawCmeError),
     /// GSM Network related error
     #[error("GSM Network related error")]
-    CmsError(CmsError),
+    CmsError(RawCmsError),
     /// Connection Error
     #[error("Connection Error")]
     ConnectionError(ConnectionError),

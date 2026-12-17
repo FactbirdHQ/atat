@@ -1,1183 +1,832 @@
 /// Enumeration of Mobile Equipment errors, as defined in 3GPP TS 27.007
 /// v17.1.0, section 9.2 (Mobile termination error result code +CME ERROR).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(transparent)]
+pub struct RawCmeError(u16);
+
+/// Known CME error codes.
+#[repr(u16)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub enum CmeError {
     /// nick=PhoneFailure
-    PhoneFailure,
+    PhoneFailure = 0,
     /// nick=NoConnection
-    NoConnection,
+    NoConnection = 1,
     /// nick=LinkReserved
-    LinkReserved,
+    LinkReserved = 2,
     /// nick=NotAllowed
-    NotAllowed,
+    NotAllowed = 3,
     /// nick=NotSupported
-    NotSupported,
+    NotSupported = 4,
     /// nick=PhSimPin
-    PhSimPin,
+    PhSimPin = 5,
     /// nick=PhFsimPin
-    PhFsimPin,
+    PhFsimPin = 6,
     /// nick=PhFsimPuk
-    PhFsimPuk,
+    PhFsimPuk = 7,
     /// nick=SimNotInserted
-    SimNotInserted,
+    SimNotInserted = 10,
     /// nick=SimPin
-    SimPin,
+    SimPin = 11,
     /// nick=SimPuk
-    SimPuk,
+    SimPuk = 12,
     /// nick=SimFailure
-    SimFailure,
+    SimFailure = 13,
     /// nick=SimBusy
-    SimBusy,
+    SimBusy = 14,
     /// nick=SimWrong
-    SimWrong,
+    SimWrong = 15,
     /// nick=IncorrectPassword
-    IncorrectPassword,
+    IncorrectPassword = 16,
     /// nick=SimPin2
-    SimPin2,
+    SimPin2 = 17,
     /// nick=SimPuk2
-    SimPuk2,
+    SimPuk2 = 18,
     /// nick=MemoryFull
-    MemoryFull,
+    MemoryFull = 20,
     /// nick=InvalidIndex
-    InvalidIndex,
+    InvalidIndex = 21,
     /// nick=NotFound
-    NotFound,
+    NotFound = 22,
     /// nick=MemoryFailure
-    MemoryFailure,
+    MemoryFailure = 23,
     /// nick=TextTooLong
-    TextTooLong,
+    TextTooLong = 24,
     /// nick=InvalidChars
-    InvalidChars,
+    InvalidChars = 25,
     /// nick=DialStringTooLong
-    DialStringTooLong,
+    DialStringTooLong = 26,
     /// nick=DialStringInvalid
-    DialStringInvalid,
+    DialStringInvalid = 27,
     /// nick=NoNetwork
-    NoNetwork,
+    NoNetwork = 30,
     /// nick=NetworkTimeout
-    NetworkTimeout,
+    NetworkTimeout = 31,
     /// nick=NetworkNotAllowed
-    NetworkNotAllowed,
+    NetworkNotAllowed = 32,
     /// nick=NetworkPin
-    NetworkPin,
+    NetworkPin = 40,
     /// nick=NetworkPuk
-    NetworkPuk,
+    NetworkPuk = 41,
     /// nick=NetworkSubsetPin
-    NetworkSubsetPin,
+    NetworkSubsetPin = 42,
     /// nick=NetworkSubsetPuk
-    NetworkSubsetPuk,
+    NetworkSubsetPuk = 43,
     /// nick=ServicePin
-    ServicePin,
+    ServicePin = 44,
     /// nick=ServicePuk
-    ServicePuk,
+    ServicePuk = 45,
     /// nick=CorpPin
-    CorpPin,
+    CorpPin = 46,
     /// nick=CorpPuk
-    CorpPuk,
+    CorpPuk = 47,
     /// nick=HiddenKeyRequired
-    HiddenKeyRequired,
+    HiddenKeyRequired = 48,
     /// nick=EapMethodNotSupported
-    EapMethodNotSupported,
+    EapMethodNotSupported = 49,
     /// nick=IncorrectParameters
-    IncorrectParameters,
+    IncorrectParameters = 50,
     /// nick=CommandDisabled
-    CommandDisabled,
+    CommandDisabled = 51,
     /// nick=CommandAborted
-    CommandAborted,
+    CommandAborted = 52,
     /// nick=NotAttachedRestricted
-    NotAttachedRestricted,
+    NotAttachedRestricted = 53,
     /// nick=NotAllowedEmergencyOnly
-    NotAllowedEmergencyOnly,
+    NotAllowedEmergencyOnly = 54,
     /// nick=NotAllowedRestricted
-    NotAllowedRestricted,
+    NotAllowedRestricted = 55,
     /// nick=FixedDialNumberOnly
-    FixedDialNumberOnly,
+    FixedDialNumberOnly = 56,
     /// nick=TemporarilyOutOfService
-    TemporarilyOutOfService,
+    TemporarilyOutOfService = 57,
     /// nick=LanguageOrAlphabetNotSupported
-    LanguageOrAlphabetNotSupported,
+    LanguageOrAlphabetNotSupported = 58,
     /// nick=UnexpectedDataValue
-    UnexpectedDataValue,
+    UnexpectedDataValue = 59,
     /// nick=SystemFailure
-    SystemFailure,
+    SystemFailure = 60,
     /// nick=DataMissing
-    DataMissing,
+    DataMissing = 61,
     /// nick=CallBarred
-    CallBarred,
+    CallBarred = 62,
     /// nick=MessageWaitingIndicationSubscriptionFailure
-    MessageWaitingIndicationSubscriptionFailure,
+    MessageWaitingIndicationSubscriptionFailure = 63,
     /// nick=Unknown
-    Unknown,
+    Unknown = 100,
     /// nick=ImsiUnknownInHss
-    ImsiUnknownInHss,
+    ImsiUnknownInHss = 102,
     /// nick=IllegalUe
-    IllegalUe,
+    IllegalUe = 103,
     /// nick=ImsiUnknownInVlr
-    ImsiUnknownInVlr,
+    ImsiUnknownInVlr = 104,
     /// nick=ImeiNotAccepted
-    ImeiNotAccepted,
+    ImeiNotAccepted = 105,
     /// nick=IllegalMe
-    IllegalMe,
+    IllegalMe = 106,
     /// nick=PsServicesNotAllowed
-    PsServicesNotAllowed,
+    PsServicesNotAllowed = 107,
     /// nick=PsAndNonPsServicesNotAllowed
-    PsAndNonPsServicesNotAllowed,
+    PsAndNonPsServicesNotAllowed = 108,
     /// nick=UeIdentityNotDerivedFromNetwork
-    UeIdentityNotDerivedFromNetwork,
+    UeIdentityNotDerivedFromNetwork = 109,
     /// nick=ImplicitlyDetached
-    ImplicitlyDetached,
+    ImplicitlyDetached = 110,
     /// nick=PlmnNotAllowed
-    PlmnNotAllowed,
+    PlmnNotAllowed = 111,
     /// nick=AreaNotAllowed
-    AreaNotAllowed,
+    AreaNotAllowed = 112,
     /// nick=RoamingNotAllowedInArea
-    RoamingNotAllowedInArea,
+    RoamingNotAllowedInArea = 113,
     /// nick=PsServicesNotAllowedInPlmn
-    PsServicesNotAllowedInPlmn,
+    PsServicesNotAllowedInPlmn = 114,
     /// nick=NoCellsInArea
-    NoCellsInArea,
+    NoCellsInArea = 115,
     /// nick=MscTemporarilyNotReachable
-    MscTemporarilyNotReachable,
+    MscTemporarilyNotReachable = 116,
     /// nick=NetworkFailureAttach
-    NetworkFailureAttach,
+    NetworkFailureAttach = 117,
     /// nick=CsDomainUnavailable
-    CsDomainUnavailable,
+    CsDomainUnavailable = 118,
     /// nick=EsmFailure
-    EsmFailure,
+    EsmFailure = 119,
     /// nick=Congestion
-    Congestion,
+    Congestion = 122,
     /// nick=MbmsBearerCapabilitiesInsufficientForService
-    MbmsBearerCapabilitiesInsufficientForService,
+    MbmsBearerCapabilitiesInsufficientForService = 124,
     /// nick=NotAuthorizedForCsg
-    NotAuthorizedForCsg,
+    NotAuthorizedForCsg = 125,
     /// nick=InsufficientResources
-    InsufficientResources,
+    InsufficientResources = 126,
     /// nick=MissingOrUnknownApn
-    MissingOrUnknownApn,
+    MissingOrUnknownApn = 127,
     /// nick=UnknownPdpAddressOrType
-    UnknownPdpAddressOrType,
+    UnknownPdpAddressOrType = 128,
     /// nick=UserAuthenticationFailed
-    UserAuthenticationFailed,
+    UserAuthenticationFailed = 129,
     /// nick=ActivationRejectedByGgsnOrGw
-    ActivationRejectedByGgsnOrGw,
+    ActivationRejectedByGgsnOrGw = 130,
     /// nick=ActivationRejectedUnspecified
-    ActivationRejectedUnspecified,
+    ActivationRejectedUnspecified = 131,
     /// nick=ServiceOptionNotSupported
-    ServiceOptionNotSupported,
+    ServiceOptionNotSupported = 132,
     /// nick=ServiceOptionNotSubscribed
-    ServiceOptionNotSubscribed,
+    ServiceOptionNotSubscribed = 133,
     /// nick=ServiceOptionOutOfOrder
-    ServiceOptionOutOfOrder,
+    ServiceOptionOutOfOrder = 134,
     /// nick=NsapiOrPtiAlreadyInUse
-    NsapiOrPtiAlreadyInUse,
+    NsapiOrPtiAlreadyInUse = 135,
     /// nick=RegularDeactivation
-    RegularDeactivation,
+    RegularDeactivation = 136,
     /// nick=QosNotAccepted
-    QosNotAccepted,
+    QosNotAccepted = 137,
     /// nick=CallCannotBeIdentified
-    CallCannotBeIdentified,
+    CallCannotBeIdentified = 138,
     /// nick=CsServiceTemporarilyUnavailable
-    CsServiceTemporarilyUnavailable,
+    CsServiceTemporarilyUnavailable = 139,
     /// nick=FeatureNotSupported
-    FeatureNotSupported,
+    FeatureNotSupported = 140,
     /// nick=SemanticErrorInTftOperation
-    SemanticErrorInTftOperation,
+    SemanticErrorInTftOperation = 141,
     /// nick=SyntacticalErrorInTftOperation
-    SyntacticalErrorInTftOperation,
+    SyntacticalErrorInTftOperation = 142,
     /// nick=UnknownPdpContext
-    UnknownPdpContext,
+    UnknownPdpContext = 143,
     /// nick=SemanticErrorsInPacketFilter
-    SemanticErrorsInPacketFilter,
+    SemanticErrorsInPacketFilter = 144,
     /// nick=SyntacticalErrorsInPacketFilter
-    SyntacticalErrorInPacketFilter,
+    SyntacticalErrorInPacketFilter = 145,
     /// nick=PdpContextWithoutTftAlreadyActivated
-    PdpContextWithoutTftAlreadyActivated,
+    PdpContextWithoutTftAlreadyActivated = 146,
     /// nick=MulticastGroupMembershipTimeout
-    MulticastGroupMembershipTimeout,
+    MulticastGroupMembershipTimeout = 147,
     /// nick=GprsUnknown
-    GprsUnknown,
+    GprsUnknown = 148,
     /// nick=PdpAuthFailure
-    PdpAuthFailure,
+    PdpAuthFailure = 149,
     /// nick=InvalidMobileClass
-    InvalidMobileClass,
+    InvalidMobileClass = 150,
     /// nick=LastPdnDisconnectionNotAllowedLegacy
-    LastPdnDisconnectionNotAllowedLegacy,
+    LastPdnDisconnectionNotAllowedLegacy = 151,
     /// nick=LastPdnDisconnectionNotAllowed
-    LastPdnDisconnectionNotAllowed,
+    LastPdnDisconnectionNotAllowed = 171,
     /// nick=SemanticallyIncorrectMessage
-    SemanticallyIncorrectMessage,
+    SemanticallyIncorrectMessage = 172,
     /// nick=InvalidMandatoryInformation
-    InvalidMandatoryInformation,
+    InvalidMandatoryInformation = 173,
     /// nick=MessageTypeNotImplemented
-    MessageTypeNotImplemented,
+    MessageTypeNotImplemented = 174,
     /// nick=ConditionalIeError
-    ConditionalIeError,
+    ConditionalIeError = 175,
     /// nick=UnspecifiedProtocolError
-    UnspecifiedProtocolError,
+    UnspecifiedProtocolError = 176,
     /// nick=OperatorDeterminedBarring
-    OperatorDeterminedBarring,
+    OperatorDeterminedBarring = 177,
     /// nick=MaximumNumberOfBearersReached
-    MaximumNumberOfBearersReached,
+    MaximumNumberOfBearersReached = 178,
     /// nick=RequestedApnNotSupported
-    RequestedApnNotSupported,
+    RequestedApnNotSupported = 179,
     /// nick=RequestRejectedBcmViolation
-    RequestRejectedBcmViolation,
+    RequestRejectedBcmViolation = 180,
     /// nick=UnsupportedQciOr5qiValue
-    UnsupportedQciOr5QiValue,
+    UnsupportedQciOr5QiValue = 181,
     /// nick=UserDataViaControlPlaneCongested
-    UserDataViaControlPlaneCongested,
+    UserDataViaControlPlaneCongested = 182,
     /// nick=SmsProvidedViaGprsInRoutingArea
-    SmsProvidedViaGprsInRoutingArea,
+    SmsProvidedViaGprsInRoutingArea = 183,
     /// nick=InvalidPtiValue
-    InvalidPtiValue,
+    InvalidPtiValue = 184,
     /// nick=NoBearerActivated
-    NoBearerActivated,
+    NoBearerActivated = 185,
     /// nick=MessageNotCompatibleWithProtocolState
-    MessageNotCompatibleWithProtocolState,
+    MessageNotCompatibleWithProtocolState = 186,
     /// nick=RecoveryOnTimerExpiry
-    RecoveryOnTimerExpiry,
+    RecoveryOnTimerExpiry = 187,
     /// nick=InvalidTransactionIdValue
-    InvalidTransactionIdValue,
+    InvalidTransactionIdValue = 188,
     /// nick=ServiceOptionNotAuthorizedInPlmn
-    ServiceOptionNotAuthorizedInPlmn,
+    ServiceOptionNotAuthorizedInPlmn = 189,
     /// nick=NetworkFailureActivation
-    NetworkFailureActivation,
+    NetworkFailureActivation = 190,
     /// nick=ReactivationRequested
-    ReactivationRequested,
+    ReactivationRequested = 191,
     /// nick=Ipv4OnlyAllowed
-    Ipv4OnlyAllowed,
+    Ipv4OnlyAllowed = 192,
     /// nick=Ipv6OnlyAllowed
-    Ipv6OnlyAllowed,
+    Ipv6OnlyAllowed = 193,
     /// nick=SingleAddressBearersOnlyAllowed
-    SingleAddressBearersOnlyAllowed,
+    SingleAddressBearersOnlyAllowed = 194,
     /// nick=CollisionWithNetworkInitiatedRequest
-    CollisionWithNetworkInitiatedRequest,
+    CollisionWithNetworkInitiatedRequest = 195,
     /// nick=Ipv4v6OnlyAllowed
-    Ipv4V6OnlyAllowed,
+    Ipv4V6OnlyAllowed = 196,
     /// nick=NonIpOnlyAllowed
-    NonIpOnlyAllowed,
+    NonIpOnlyAllowed = 197,
     /// nick=BearerHandlingUnsupported
-    BearerHandlingUnsupported,
+    BearerHandlingUnsupported = 198,
     /// nick=ApnRestrictionIncompatible
-    ApnRestrictionIncompatible,
+    ApnRestrictionIncompatible = 199,
     /// nick=MultipleAccessToPdnConnectionNotAllowed
-    MultipleAccessToPdnConnectionNotAllowed,
+    MultipleAccessToPdnConnectionNotAllowed = 200,
     /// nick=EsmInformationNotReceived
-    EsmInformationNotReceived,
+    EsmInformationNotReceived = 201,
     /// nick=PdnConnectionNonexistent
-    PdnConnectionNonexistent,
+    PdnConnectionNonexistent = 202,
     /// nick=MultiplePdnConnectionSameApnNotAllowed
-    MultiplePdnConnectionSameApnNotAllowed,
+    MultiplePdnConnectionSameApnNotAllowed = 203,
     /// nick=SevereNetworkFailure
-    SevereNetworkFailure,
+    SevereNetworkFailure = 204,
     /// nick=InsufficientResourcesForSliceAndDnn
-    InsufficientResourcesForSliceAndDnn,
+    InsufficientResourcesForSliceAndDnn = 205,
     /// nick=UnsupportedSscMode
-    UnsupportedSscMode,
+    UnsupportedSscMode = 206,
     /// nick=InsufficientResourcesForSlice
-    InsufficientResourcesForSlice,
+    InsufficientResourcesForSlice = 207,
     /// nick=MessageTypeNotCompatibleWithProtocolState
-    MessageTypeNotCompatibleWithProtocolState,
+    MessageTypeNotCompatibleWithProtocolState = 208,
     /// nick=IeNotImplemented
-    IeNotImplemented,
+    IeNotImplemented = 209,
     /// nick=N1ModeNotAllowed
-    N1ModeNotAllowed,
+    N1ModeNotAllowed = 210,
     /// nick=RestrictedServiceArea
-    RestrictedServiceArea,
+    RestrictedServiceArea = 211,
     /// nick=LadnUnavailable
-    LadnUnavailable,
+    LadnUnavailable = 212,
     /// nick=MissingOrUnknownDnnInSlice
-    MissingOrUnknownDnnInSlice,
+    MissingOrUnknownDnnInSlice = 213,
     /// nick=NkgsiAlreadyInUse
-    NgksiAlreadyInUse,
+    NgksiAlreadyInUse = 214,
     /// nick=PayloadNotForwarded
-    PayloadNotForwarded,
+    PayloadNotForwarded = 215,
     /// nick=Non3gppAccessTo5gcnNotAllowed
-    Non3GppAccessTo5GcnNotAllowed,
+    Non3GppAccessTo5GcnNotAllowed = 216,
     /// nick=ServingNetworkNotAuthorized
-    ServingNetworkNotAuthorized,
+    ServingNetworkNotAuthorized = 217,
     /// nick=DnnNotSupportedInSlice
-    DnnNotSupportedInSlice,
+    DnnNotSupportedInSlice = 218,
     /// nick=InsufficientUserPlaneResourcesForPduSession
-    InsufficientUserPlaneResourcesForPduSessio,
+    InsufficientUserPlaneResourcesForPduSessio = 219,
     /// nick=OutOfLadnServiceArea
-    OutOfLadnServiceArea,
+    OutOfLadnServiceArea = 220,
     /// nick=PtiMismatch
-    PtiMismatch,
+    PtiMismatch = 221,
     /// nick=MaxDataRateForUserPlaneIntegrityTooLow
-    MaxDataRateForUserPlaneIntegrityTooLow,
+    MaxDataRateForUserPlaneIntegrityTooLow = 222,
     /// nick=SemanticErrorInQosOperation
-    SemanticErrorInQosOperation,
+    SemanticErrorInQosOperation = 223,
     /// nick=SyntacticalErrorInQosOperation
-    SyntacticalErrorInQosOperation,
+    SyntacticalErrorInQosOperation = 224,
     /// nick=InvalidMappedEpsBearerIdentity
-    InvalidMappedEpsBearerIdentity,
+    InvalidMappedEpsBearerIdentity = 225,
     /// nick=RedirectionTo5gcnRequired
-    RedirectionTo5GcnRequired,
+    RedirectionTo5GcnRequired = 226,
     /// nick=RedirectionToEpcRequired
-    RedirectionToEpcRequired,
+    RedirectionToEpcRequired = 227,
     /// nick=TemporarilyUnauthorizedForSnpn
-    TemporarilyUnauthorizedForSnpn,
+    TemporarilyUnauthorizedForSnpn = 228,
     /// nick=PermanentlyUnauthorizedForSnpn
-    PermanentlyUnauthorizedForSnpn,
+    PermanentlyUnauthorizedForSnpn = 229,
     /// nick=EthernetOnlyAllowed
-    EthernetOnlyAllowed,
+    EthernetOnlyAllowed = 230,
     /// nick=UnauthorizedForCag
-    UnauthorizedForCag,
+    UnauthorizedForCag = 231,
     /// nick=NoNetworkSlicesAvailable
-    NoNetworkSlicesAvailable,
+    NoNetworkSlicesAvailable = 232,
     /// nick=WirelineAccessAreaNotAllowed
-    WirelineAccessAreaNotAllowed,
-    /// All values below 256 are reserved.
-    Reserved(u16),
-    /// All values above and including 256 are manufactuer specific.
-    ManufacturerSpecific(u16),
+    WirelineAccessAreaNotAllowed = 233,
 }
 
-impl From<u16> for CmeError {
-    fn from(v: u16) -> Self {
-        match v {
-            0 => Self::PhoneFailure,
-            1 => Self::NoConnection,
-            2 => Self::LinkReserved,
-            3 => Self::NotAllowed,
-            4 => Self::NotSupported,
-            5 => Self::PhSimPin,
-            6 => Self::PhFsimPin,
-            7 => Self::PhFsimPuk,
-            10 => Self::SimNotInserted,
-            11 => Self::SimPin,
-            12 => Self::SimPuk,
-            13 => Self::SimFailure,
-            14 => Self::SimBusy,
-            15 => Self::SimWrong,
-            16 => Self::IncorrectPassword,
-            17 => Self::SimPin2,
-            18 => Self::SimPuk2,
-            20 => Self::MemoryFull,
-            21 => Self::InvalidIndex,
-            22 => Self::NotFound,
-            23 => Self::MemoryFailure,
-            24 => Self::TextTooLong,
-            25 => Self::InvalidChars,
-            26 => Self::DialStringTooLong,
-            27 => Self::DialStringInvalid,
-            30 => Self::NoNetwork,
-            31 => Self::NetworkTimeout,
-            32 => Self::NetworkNotAllowed,
-            40 => Self::NetworkPin,
-            41 => Self::NetworkPuk,
-            42 => Self::NetworkSubsetPin,
-            43 => Self::NetworkSubsetPuk,
-            44 => Self::ServicePin,
-            45 => Self::ServicePuk,
-            46 => Self::CorpPin,
-            47 => Self::CorpPuk,
-            48 => Self::HiddenKeyRequired,
-            49 => Self::EapMethodNotSupported,
-            50 => Self::IncorrectParameters,
-            51 => Self::CommandDisabled,
-            52 => Self::CommandAborted,
-            53 => Self::NotAttachedRestricted,
-            54 => Self::NotAllowedEmergencyOnly,
-            55 => Self::NotAllowedRestricted,
-            56 => Self::FixedDialNumberOnly,
-            57 => Self::TemporarilyOutOfService,
-            58 => Self::LanguageOrAlphabetNotSupported,
-            59 => Self::UnexpectedDataValue,
-            60 => Self::SystemFailure,
-            61 => Self::DataMissing,
-            62 => Self::CallBarred,
-            63 => Self::MessageWaitingIndicationSubscriptionFailure,
-            100 => Self::Unknown,
-            102 => Self::ImsiUnknownInHss,
-            103 => Self::IllegalUe,
-            104 => Self::ImsiUnknownInVlr,
-            105 => Self::ImeiNotAccepted,
-            106 => Self::IllegalMe,
-            107 => Self::PsServicesNotAllowed,
-            108 => Self::PsAndNonPsServicesNotAllowed,
-            109 => Self::UeIdentityNotDerivedFromNetwork,
-            110 => Self::ImplicitlyDetached,
-            111 => Self::PlmnNotAllowed,
-            112 => Self::AreaNotAllowed,
-            113 => Self::RoamingNotAllowedInArea,
-            114 => Self::PsServicesNotAllowedInPlmn,
-            115 => Self::NoCellsInArea,
-            116 => Self::MscTemporarilyNotReachable,
-            117 => Self::NetworkFailureAttach,
-            118 => Self::CsDomainUnavailable,
-            119 => Self::EsmFailure,
-            122 => Self::Congestion,
-            124 => Self::MbmsBearerCapabilitiesInsufficientForService,
-            125 => Self::NotAuthorizedForCsg,
-            126 => Self::InsufficientResources,
-            127 => Self::MissingOrUnknownApn,
-            128 => Self::UnknownPdpAddressOrType,
-            129 => Self::UserAuthenticationFailed,
-            130 => Self::ActivationRejectedByGgsnOrGw,
-            131 => Self::ActivationRejectedUnspecified,
-            132 => Self::ServiceOptionNotSupported,
-            133 => Self::ServiceOptionNotSubscribed,
-            134 => Self::ServiceOptionOutOfOrder,
-            135 => Self::NsapiOrPtiAlreadyInUse,
-            136 => Self::RegularDeactivation,
-            137 => Self::QosNotAccepted,
-            138 => Self::CallCannotBeIdentified,
-            139 => Self::CsServiceTemporarilyUnavailable,
-            140 => Self::FeatureNotSupported,
-            141 => Self::SemanticErrorInTftOperation,
-            142 => Self::SyntacticalErrorInTftOperation,
-            143 => Self::UnknownPdpContext,
-            144 => Self::SemanticErrorsInPacketFilter,
-            145 => Self::SyntacticalErrorInPacketFilter,
-            146 => Self::PdpContextWithoutTftAlreadyActivated,
-            147 => Self::MulticastGroupMembershipTimeout,
-            148 => Self::GprsUnknown,
-            149 => Self::PdpAuthFailure,
-            150 => Self::InvalidMobileClass,
-            151 => Self::LastPdnDisconnectionNotAllowedLegacy,
-            171 => Self::LastPdnDisconnectionNotAllowed,
-            172 => Self::SemanticallyIncorrectMessage,
-            173 => Self::InvalidMandatoryInformation,
-            174 => Self::MessageTypeNotImplemented,
-            175 => Self::ConditionalIeError,
-            176 => Self::UnspecifiedProtocolError,
-            177 => Self::OperatorDeterminedBarring,
-            178 => Self::MaximumNumberOfBearersReached,
-            179 => Self::RequestedApnNotSupported,
-            180 => Self::RequestRejectedBcmViolation,
-            181 => Self::UnsupportedQciOr5QiValue,
-            182 => Self::UserDataViaControlPlaneCongested,
-            183 => Self::SmsProvidedViaGprsInRoutingArea,
-            184 => Self::InvalidPtiValue,
-            185 => Self::NoBearerActivated,
-            186 => Self::MessageNotCompatibleWithProtocolState,
-            187 => Self::RecoveryOnTimerExpiry,
-            188 => Self::InvalidTransactionIdValue,
-            189 => Self::ServiceOptionNotAuthorizedInPlmn,
-            190 => Self::NetworkFailureActivation,
-            191 => Self::ReactivationRequested,
-            192 => Self::Ipv4OnlyAllowed,
-            193 => Self::Ipv6OnlyAllowed,
-            194 => Self::SingleAddressBearersOnlyAllowed,
-            195 => Self::CollisionWithNetworkInitiatedRequest,
-            196 => Self::Ipv4V6OnlyAllowed,
-            197 => Self::NonIpOnlyAllowed,
-            198 => Self::BearerHandlingUnsupported,
-            199 => Self::ApnRestrictionIncompatible,
-            200 => Self::MultipleAccessToPdnConnectionNotAllowed,
-            201 => Self::EsmInformationNotReceived,
-            202 => Self::PdnConnectionNonexistent,
-            203 => Self::MultiplePdnConnectionSameApnNotAllowed,
-            204 => Self::SevereNetworkFailure,
-            205 => Self::InsufficientResourcesForSliceAndDnn,
-            206 => Self::UnsupportedSscMode,
-            207 => Self::InsufficientResourcesForSlice,
-            208 => Self::MessageTypeNotCompatibleWithProtocolState,
-            209 => Self::IeNotImplemented,
-            210 => Self::N1ModeNotAllowed,
-            211 => Self::RestrictedServiceArea,
-            212 => Self::LadnUnavailable,
-            213 => Self::MissingOrUnknownDnnInSlice,
-            214 => Self::NgksiAlreadyInUse,
-            215 => Self::PayloadNotForwarded,
-            216 => Self::Non3GppAccessTo5GcnNotAllowed,
-            217 => Self::ServingNetworkNotAuthorized,
-            218 => Self::DnnNotSupportedInSlice,
-            219 => Self::InsufficientUserPlaneResourcesForPduSessio,
-            220 => Self::OutOfLadnServiceArea,
-            221 => Self::PtiMismatch,
-            222 => Self::MaxDataRateForUserPlaneIntegrityTooLow,
-            223 => Self::SemanticErrorInQosOperation,
-            224 => Self::SyntacticalErrorInQosOperation,
-            225 => Self::InvalidMappedEpsBearerIdentity,
-            226 => Self::RedirectionTo5GcnRequired,
-            227 => Self::RedirectionToEpcRequired,
-            228 => Self::TemporarilyUnauthorizedForSnpn,
-            229 => Self::PermanentlyUnauthorizedForSnpn,
-            230 => Self::EthernetOnlyAllowed,
-            231 => Self::UnauthorizedForCag,
-            232 => Self::NoNetworkSlicesAvailable,
-            233 => Self::WirelineAccessAreaNotAllowed,
-            0..256 => Self::Reserved(v),
-            256.. => Self::ManufacturerSpecific(v),
+impl RawCmeError {
+    /// Returns the raw error code.
+    #[must_use]
+    pub const fn code(self) -> u16 {
+        self.0
+    }
+
+    /// Builds an error from a known error code.
+    #[must_use]
+    pub const fn from_known(error: CmeError) -> Self {
+        Self(error as u16)
+    }
+
+    /// Returns the known error code, if it is known.
+    #[must_use]
+    pub const fn to_known(self) -> Option<CmeError> {
+        use CmeError::*;
+        Some(match self.0 {
+            0 => PhoneFailure,
+            1 => NoConnection,
+            2 => LinkReserved,
+            3 => NotAllowed,
+            4 => NotSupported,
+            5 => PhSimPin,
+            6 => PhFsimPin,
+            7 => PhFsimPuk,
+            10 => SimNotInserted,
+            11 => SimPin,
+            12 => SimPuk,
+            13 => SimFailure,
+            14 => SimBusy,
+            15 => SimWrong,
+            16 => IncorrectPassword,
+            17 => SimPin2,
+            18 => SimPuk2,
+            20 => MemoryFull,
+            21 => InvalidIndex,
+            22 => NotFound,
+            23 => MemoryFailure,
+            24 => TextTooLong,
+            25 => InvalidChars,
+            26 => DialStringTooLong,
+            27 => DialStringInvalid,
+            30 => NoNetwork,
+            31 => NetworkTimeout,
+            32 => NetworkNotAllowed,
+            40 => NetworkPin,
+            41 => NetworkPuk,
+            42 => NetworkSubsetPin,
+            43 => NetworkSubsetPuk,
+            44 => ServicePin,
+            45 => ServicePuk,
+            46 => CorpPin,
+            47 => CorpPuk,
+            48 => HiddenKeyRequired,
+            49 => EapMethodNotSupported,
+            50 => IncorrectParameters,
+            51 => CommandDisabled,
+            52 => CommandAborted,
+            53 => NotAttachedRestricted,
+            54 => NotAllowedEmergencyOnly,
+            55 => NotAllowedRestricted,
+            56 => FixedDialNumberOnly,
+            57 => TemporarilyOutOfService,
+            58 => LanguageOrAlphabetNotSupported,
+            59 => UnexpectedDataValue,
+            60 => SystemFailure,
+            61 => DataMissing,
+            62 => CallBarred,
+            63 => MessageWaitingIndicationSubscriptionFailure,
+            100 => Unknown,
+            102 => ImsiUnknownInHss,
+            103 => IllegalUe,
+            104 => ImsiUnknownInVlr,
+            105 => ImeiNotAccepted,
+            106 => IllegalMe,
+            107 => PsServicesNotAllowed,
+            108 => PsAndNonPsServicesNotAllowed,
+            109 => UeIdentityNotDerivedFromNetwork,
+            110 => ImplicitlyDetached,
+            111 => PlmnNotAllowed,
+            112 => AreaNotAllowed,
+            113 => RoamingNotAllowedInArea,
+            114 => PsServicesNotAllowedInPlmn,
+            115 => NoCellsInArea,
+            116 => MscTemporarilyNotReachable,
+            117 => NetworkFailureAttach,
+            118 => CsDomainUnavailable,
+            119 => EsmFailure,
+            122 => Congestion,
+            124 => MbmsBearerCapabilitiesInsufficientForService,
+            125 => NotAuthorizedForCsg,
+            126 => InsufficientResources,
+            127 => MissingOrUnknownApn,
+            128 => UnknownPdpAddressOrType,
+            129 => UserAuthenticationFailed,
+            130 => ActivationRejectedByGgsnOrGw,
+            131 => ActivationRejectedUnspecified,
+            132 => ServiceOptionNotSupported,
+            133 => ServiceOptionNotSubscribed,
+            134 => ServiceOptionOutOfOrder,
+            135 => NsapiOrPtiAlreadyInUse,
+            136 => RegularDeactivation,
+            137 => QosNotAccepted,
+            138 => CallCannotBeIdentified,
+            139 => CsServiceTemporarilyUnavailable,
+            140 => FeatureNotSupported,
+            141 => SemanticErrorInTftOperation,
+            142 => SyntacticalErrorInTftOperation,
+            143 => UnknownPdpContext,
+            144 => SemanticErrorsInPacketFilter,
+            145 => SyntacticalErrorInPacketFilter,
+            146 => PdpContextWithoutTftAlreadyActivated,
+            147 => MulticastGroupMembershipTimeout,
+            148 => GprsUnknown,
+            149 => PdpAuthFailure,
+            150 => InvalidMobileClass,
+            151 => LastPdnDisconnectionNotAllowedLegacy,
+            171 => LastPdnDisconnectionNotAllowed,
+            172 => SemanticallyIncorrectMessage,
+            173 => InvalidMandatoryInformation,
+            174 => MessageTypeNotImplemented,
+            175 => ConditionalIeError,
+            176 => UnspecifiedProtocolError,
+            177 => OperatorDeterminedBarring,
+            178 => MaximumNumberOfBearersReached,
+            179 => RequestedApnNotSupported,
+            180 => RequestRejectedBcmViolation,
+            181 => UnsupportedQciOr5QiValue,
+            182 => UserDataViaControlPlaneCongested,
+            183 => SmsProvidedViaGprsInRoutingArea,
+            184 => InvalidPtiValue,
+            185 => NoBearerActivated,
+            186 => MessageNotCompatibleWithProtocolState,
+            187 => RecoveryOnTimerExpiry,
+            188 => InvalidTransactionIdValue,
+            189 => ServiceOptionNotAuthorizedInPlmn,
+            190 => NetworkFailureActivation,
+            191 => ReactivationRequested,
+            192 => Ipv4OnlyAllowed,
+            193 => Ipv6OnlyAllowed,
+            194 => SingleAddressBearersOnlyAllowed,
+            195 => CollisionWithNetworkInitiatedRequest,
+            196 => Ipv4V6OnlyAllowed,
+            197 => NonIpOnlyAllowed,
+            198 => BearerHandlingUnsupported,
+            199 => ApnRestrictionIncompatible,
+            200 => MultipleAccessToPdnConnectionNotAllowed,
+            201 => EsmInformationNotReceived,
+            202 => PdnConnectionNonexistent,
+            203 => MultiplePdnConnectionSameApnNotAllowed,
+            204 => SevereNetworkFailure,
+            205 => InsufficientResourcesForSliceAndDnn,
+            206 => UnsupportedSscMode,
+            207 => InsufficientResourcesForSlice,
+            208 => MessageTypeNotCompatibleWithProtocolState,
+            209 => IeNotImplemented,
+            210 => N1ModeNotAllowed,
+            211 => RestrictedServiceArea,
+            212 => LadnUnavailable,
+            213 => MissingOrUnknownDnnInSlice,
+            214 => NgksiAlreadyInUse,
+            215 => PayloadNotForwarded,
+            216 => Non3GppAccessTo5GcnNotAllowed,
+            217 => ServingNetworkNotAuthorized,
+            218 => DnnNotSupportedInSlice,
+            219 => InsufficientUserPlaneResourcesForPduSessio,
+            220 => OutOfLadnServiceArea,
+            221 => PtiMismatch,
+            222 => MaxDataRateForUserPlaneIntegrityTooLow,
+            223 => SemanticErrorInQosOperation,
+            224 => SyntacticalErrorInQosOperation,
+            225 => InvalidMappedEpsBearerIdentity,
+            226 => RedirectionTo5GcnRequired,
+            227 => RedirectionToEpcRequired,
+            228 => TemporarilyUnauthorizedForSnpn,
+            229 => PermanentlyUnauthorizedForSnpn,
+            230 => EthernetOnlyAllowed,
+            231 => UnauthorizedForCag,
+            232 => NoNetworkSlicesAvailable,
+            233 => WirelineAccessAreaNotAllowed,
+            _ => return None,
+        })
+    }
+
+    /// Returns true if the error code is reserved (0-255), false otherwise.
+    pub const fn is_reserved(self) -> bool {
+        self.0 < 256
+    }
+
+    /// Returns true if the error code is manufacturer-specific (256-65535), false otherwise.
+    pub const fn is_manufacturer_specific(self) -> bool {
+        self.0 >= 256
+    }
+}
+
+impl CmeError {
+    pub const fn to_str(self) -> &'static str {
+        use CmeError::*;
+        match self {
+            PhoneFailure => "Phone failure",
+            NoConnection => "No connection to phone",
+            LinkReserved => "Phone-adaptor link reserved",
+            NotAllowed => "Operation not allowed",
+            NotSupported => "Operation not supported",
+            PhSimPin => "PH-SIM PIN required",
+            PhFsimPin => "PH-FSIM PIN required",
+            PhFsimPuk => "PH-FSIM PUK required",
+            SimNotInserted => "SIM not inserted",
+            SimPin => "SIM PIN required",
+            SimPuk => "SIM PUK required",
+            SimFailure => "SIM failure",
+            SimBusy => "SIM busy",
+            SimWrong => "SIM wrong",
+            IncorrectPassword => "Incorrect password",
+            SimPin2 => "SIM PIN2 required",
+            SimPuk2 => "SIM PUK2 required",
+            MemoryFull => "Memory full",
+            InvalidIndex => "Invalid index",
+            NotFound => "Not found",
+            MemoryFailure => "Memory failure",
+            TextTooLong => "Text string too long",
+            InvalidChars => "Invalid characters in text string",
+            DialStringTooLong => "Dial string too long",
+            DialStringInvalid => "Invalid characters in dial string",
+            NoNetwork => "No network service",
+            NetworkTimeout => "Network timeout",
+            NetworkNotAllowed => "Network not allowed - emergency calls only",
+            NetworkPin => "Network personalization PIN required",
+            NetworkPuk => "Network personalization PUK required",
+            NetworkSubsetPin => "Network subset personalization PIN required",
+            NetworkSubsetPuk => "Network subset personalization PUK required",
+            ServicePin => "Service provider personalization PIN required",
+            ServicePuk => "Service provider personalization PUK required",
+            CorpPin => "Corporate personalization PIN required",
+            CorpPuk => "Corporate personalization PUK required",
+            HiddenKeyRequired => "Hidden key required",
+            EapMethodNotSupported => "EAP method not supported",
+            IncorrectParameters => "Incorrect parameters",
+            CommandDisabled => "Command disabled",
+            CommandAborted => "Command aborted",
+            NotAttachedRestricted => "Not attached] restricted",
+            NotAllowedEmergencyOnly => "Not allowed] emergency only",
+            NotAllowedRestricted => "Not allowed] restricted",
+            FixedDialNumberOnly => "Fixed dial number only",
+            TemporarilyOutOfService => "Temporarily out of service",
+            LanguageOrAlphabetNotSupported => "Language or alphabet not supported",
+            UnexpectedDataValue => "Unexpected data value",
+            SystemFailure => "System failure",
+            DataMissing => "Data missing",
+            CallBarred => "Call barred",
+            MessageWaitingIndicationSubscriptionFailure => {
+                "Message waiting indication subscription failure"
+            }
+            Unknown => "Unknown error",
+            ImsiUnknownInHss => "IMSI unknown in HLR/HSS",
+            IllegalUe => "Illegal MS/UE",
+            ImsiUnknownInVlr => "IMSI unknown in VLR",
+            ImeiNotAccepted => "IMEI not accepted",
+            IllegalMe => "Illegal ME",
+            PsServicesNotAllowed => "PS services not allowed",
+            PsAndNonPsServicesNotAllowed => "PS and non-PS services not allowed",
+            UeIdentityNotDerivedFromNetwork => "UE identity not derived from network",
+            ImplicitlyDetached => "Implicitly detached",
+            PlmnNotAllowed => "PLMN not allowed",
+            AreaNotAllowed => "Location/tracking area not allowed",
+            RoamingNotAllowedInArea => "Roaming not allowed in this location/tracking area",
+            PsServicesNotAllowedInPlmn => "PS services not allowed in PLMN",
+            NoCellsInArea => "No cells in location/tracking area",
+            MscTemporarilyNotReachable => "MSC temporarily not reachable",
+            NetworkFailureAttach => "Network failure (attach)",
+            CsDomainUnavailable => "CS domain unavailable",
+            EsmFailure => "ESM failure",
+            Congestion => "Congestion",
+            MbmsBearerCapabilitiesInsufficientForService => {
+                "MBMS bearer capabilities insufficient for service"
+            }
+            NotAuthorizedForCsg => "Not authorized for CSG",
+            InsufficientResources => "Insufficient resources",
+            MissingOrUnknownApn => "Missing or unknown APN",
+            UnknownPdpAddressOrType => "Unknown PDP address or type",
+            UserAuthenticationFailed => "User authentication failed",
+            ActivationRejectedByGgsnOrGw => "Activation rejected by GGSN or GW",
+            ActivationRejectedUnspecified => "Activation rejected (unspecified)",
+            ServiceOptionNotSupported => "Service option not supported",
+            ServiceOptionNotSubscribed => "Requested service option not subscribed",
+            ServiceOptionOutOfOrder => "Service option temporarily out of order",
+            NsapiOrPtiAlreadyInUse => "NSAPI/PTI already in use",
+            RegularDeactivation => "Regular deactivation",
+            QosNotAccepted => "QoS not accepted",
+            CallCannotBeIdentified => "Call cannot be identified",
+            CsServiceTemporarilyUnavailable => "CS service temporarily unavailable",
+            FeatureNotSupported => "Feature not supported",
+            SemanticErrorInTftOperation => "Semantic error in TFT operation",
+            SyntacticalErrorInTftOperation => "Syntactical error in TFT operation",
+            UnknownPdpContext => "Unknown PDP context",
+            SemanticErrorsInPacketFilter => "Semantic error in packet filter",
+            SyntacticalErrorInPacketFilter => "Syntactical error in packet filter",
+            PdpContextWithoutTftAlreadyActivated => "PDP context without TFT already activated",
+            MulticastGroupMembershipTimeout => "Multicast group membership timeout",
+            GprsUnknown => "Unspecified GPRS error",
+            PdpAuthFailure => "PDP authentication failure",
+            InvalidMobileClass => "Invalid mobile class",
+            LastPdnDisconnectionNotAllowedLegacy => "Last PDN disconnection not allowed (legacy)",
+            LastPdnDisconnectionNotAllowed => "Last PDN disconnection not allowed",
+            SemanticallyIncorrectMessage => "Semantically incorrect message",
+            InvalidMandatoryInformation => "Invalid mandatory information",
+            MessageTypeNotImplemented => "Message type not implemented",
+            ConditionalIeError => "Conditional IE error",
+            UnspecifiedProtocolError => "Unspecified protocol error",
+            OperatorDeterminedBarring => "Operator determined barring",
+            MaximumNumberOfBearersReached => "Maximum number of PDP/bearer contexts reached",
+            RequestedApnNotSupported => "Requested APN not supported",
+            RequestRejectedBcmViolation => "Rejected BCM violation",
+            UnsupportedQciOr5QiValue => "Unsupported QCI/5QI value",
+            UserDataViaControlPlaneCongested => "User data via control plane congested",
+            SmsProvidedViaGprsInRoutingArea => "SMS provided via GPRS in routing area",
+            InvalidPtiValue => "Invalid PTI value",
+            NoBearerActivated => "No bearer activated",
+            MessageNotCompatibleWithProtocolState => "Message not compatible with protocol state",
+            RecoveryOnTimerExpiry => "Recovery on timer expiry",
+            InvalidTransactionIdValue => "Invalid transaction ID value",
+            ServiceOptionNotAuthorizedInPlmn => "Service option not authorized in PLMN",
+            NetworkFailureActivation => "Network failure (activation)",
+            ReactivationRequested => "Reactivation requested",
+            Ipv4OnlyAllowed => "IPv4 only allowed",
+            Ipv6OnlyAllowed => "IPv6 only allowed",
+            SingleAddressBearersOnlyAllowed => "Single address bearers only allowed",
+            CollisionWithNetworkInitiatedRequest => "Collision with network initiated request",
+            Ipv4V6OnlyAllowed => "IPv4v6 only allowed",
+            NonIpOnlyAllowed => "Non-IP only allowed",
+            BearerHandlingUnsupported => "Bearer handling unsupported",
+            ApnRestrictionIncompatible => "APN restriction incompatible",
+            MultipleAccessToPdnConnectionNotAllowed => {
+                "Multiple access to PDN connection not allowed"
+            }
+            EsmInformationNotReceived => "ESM information not received",
+            PdnConnectionNonexistent => "PDN connection nonexistent",
+            MultiplePdnConnectionSameApnNotAllowed => {
+                "Multiple PDN connection to same APN not allowed"
+            }
+            SevereNetworkFailure => "Severe network failure",
+            InsufficientResourcesForSliceAndDnn => "Insufficient resources for slice and DNN",
+            UnsupportedSscMode => "Unsupported SSC mode",
+            InsufficientResourcesForSlice => "Insufficient resources for slice",
+            MessageTypeNotCompatibleWithProtocolState => {
+                "Message type not compatible with protocol state"
+            }
+            IeNotImplemented => "IE not implemented",
+            N1ModeNotAllowed => "N1 mode not allowed",
+            RestrictedServiceArea => "Restricted service area",
+            LadnUnavailable => "LADN unavailable",
+            MissingOrUnknownDnnInSlice => "Missing or unknown DNN in slice",
+            NgksiAlreadyInUse => "ngKSI already in use",
+            PayloadNotForwarded => "Payload not forwarded",
+            Non3GppAccessTo5GcnNotAllowed => "Non-3GPP access to 5GCN not allowed",
+            ServingNetworkNotAuthorized => "Serving network not authorized",
+            DnnNotSupportedInSlice => "DNN not supported in slice",
+            InsufficientUserPlaneResourcesForPduSessio => {
+                "Insufficient user plane resources for PDU session"
+            }
+            OutOfLadnServiceArea => "Out of LADN service area",
+            PtiMismatch => "PTI mismatch",
+            MaxDataRateForUserPlaneIntegrityTooLow => {
+                "Max data rate for user plane integrity too low"
+            }
+            SemanticErrorInQosOperation => "Semantic error in QoS operation",
+            SyntacticalErrorInQosOperation => "Syntactical error in QoS operation",
+            InvalidMappedEpsBearerIdentity => "Invalid mapped EPS bearer identity",
+            RedirectionTo5GcnRequired => "Redirection to 5GCN required",
+            RedirectionToEpcRequired => "Redirection to EPC required",
+            TemporarilyUnauthorizedForSnpn => "Temporarily unauthorized for SNPN",
+            PermanentlyUnauthorizedForSnpn => "Permanently unauthorized for SNPN",
+            EthernetOnlyAllowed => "Ethernet only allowed",
+            UnauthorizedForCag => "Unauthorized for CAG",
+            NoNetworkSlicesAvailable => "No network slices available",
+            WirelineAccessAreaNotAllowed => "Wireline access area not allowed",
         }
+    }
+}
+
+impl From<u16> for RawCmeError {
+    fn from(v: u16) -> Self {
+        Self(v)
+    }
+}
+
+impl From<RawCmeError> for u16 {
+    fn from(error: RawCmeError) -> Self {
+        error.0
+    }
+}
+
+impl PartialEq<u16> for RawCmeError {
+    fn eq(&self, other: &u16) -> bool {
+        self.0 == *other
+    }
+}
+
+impl PartialEq<RawCmeError> for u16 {
+    fn eq(&self, other: &RawCmeError) -> bool {
+        *self == other.0
+    }
+}
+
+impl From<CmeError> for RawCmeError {
+    fn from(error: CmeError) -> Self {
+        Self::from_known(error)
     }
 }
 
 impl From<CmeError> for u16 {
     fn from(error: CmeError) -> Self {
-        match error {
-            CmeError::PhoneFailure => 0,
-            CmeError::NoConnection => 1,
-            CmeError::LinkReserved => 2,
-            CmeError::NotAllowed => 3,
-            CmeError::NotSupported => 4,
-            CmeError::PhSimPin => 5,
-            CmeError::PhFsimPin => 6,
-            CmeError::PhFsimPuk => 7,
-            CmeError::SimNotInserted => 10,
-            CmeError::SimPin => 11,
-            CmeError::SimPuk => 12,
-            CmeError::SimFailure => 13,
-            CmeError::SimBusy => 14,
-            CmeError::SimWrong => 15,
-            CmeError::IncorrectPassword => 16,
-            CmeError::SimPin2 => 17,
-            CmeError::SimPuk2 => 18,
-            CmeError::MemoryFull => 20,
-            CmeError::InvalidIndex => 21,
-            CmeError::NotFound => 22,
-            CmeError::MemoryFailure => 23,
-            CmeError::TextTooLong => 24,
-            CmeError::InvalidChars => 25,
-            CmeError::DialStringTooLong => 26,
-            CmeError::DialStringInvalid => 27,
-            CmeError::NoNetwork => 30,
-            CmeError::NetworkTimeout => 31,
-            CmeError::NetworkNotAllowed => 32,
-            CmeError::NetworkPin => 40,
-            CmeError::NetworkPuk => 41,
-            CmeError::NetworkSubsetPin => 42,
-            CmeError::NetworkSubsetPuk => 43,
-            CmeError::ServicePin => 44,
-            CmeError::ServicePuk => 45,
-            CmeError::CorpPin => 46,
-            CmeError::CorpPuk => 47,
-            CmeError::HiddenKeyRequired => 48,
-            CmeError::EapMethodNotSupported => 49,
-            CmeError::IncorrectParameters => 50,
-            CmeError::CommandDisabled => 51,
-            CmeError::CommandAborted => 52,
-            CmeError::NotAttachedRestricted => 53,
-            CmeError::NotAllowedEmergencyOnly => 54,
-            CmeError::NotAllowedRestricted => 55,
-            CmeError::FixedDialNumberOnly => 56,
-            CmeError::TemporarilyOutOfService => 57,
-            CmeError::LanguageOrAlphabetNotSupported => 58,
-            CmeError::UnexpectedDataValue => 59,
-            CmeError::SystemFailure => 60,
-            CmeError::DataMissing => 61,
-            CmeError::CallBarred => 62,
-            CmeError::MessageWaitingIndicationSubscriptionFailure => 63,
-            CmeError::Unknown => 100,
-            CmeError::ImsiUnknownInHss => 102,
-            CmeError::IllegalUe => 103,
-            CmeError::ImsiUnknownInVlr => 104,
-            CmeError::ImeiNotAccepted => 105,
-            CmeError::IllegalMe => 106,
-            CmeError::PsServicesNotAllowed => 107,
-            CmeError::PsAndNonPsServicesNotAllowed => 108,
-            CmeError::UeIdentityNotDerivedFromNetwork => 109,
-            CmeError::ImplicitlyDetached => 110,
-            CmeError::PlmnNotAllowed => 111,
-            CmeError::AreaNotAllowed => 112,
-            CmeError::RoamingNotAllowedInArea => 113,
-            CmeError::PsServicesNotAllowedInPlmn => 114,
-            CmeError::NoCellsInArea => 115,
-            CmeError::MscTemporarilyNotReachable => 116,
-            CmeError::NetworkFailureAttach => 117,
-            CmeError::CsDomainUnavailable => 118,
-            CmeError::EsmFailure => 119,
-            CmeError::Congestion => 122,
-            CmeError::MbmsBearerCapabilitiesInsufficientForService => 124,
-            CmeError::NotAuthorizedForCsg => 125,
-            CmeError::InsufficientResources => 126,
-            CmeError::MissingOrUnknownApn => 127,
-            CmeError::UnknownPdpAddressOrType => 128,
-            CmeError::UserAuthenticationFailed => 129,
-            CmeError::ActivationRejectedByGgsnOrGw => 130,
-            CmeError::ActivationRejectedUnspecified => 131,
-            CmeError::ServiceOptionNotSupported => 132,
-            CmeError::ServiceOptionNotSubscribed => 133,
-            CmeError::ServiceOptionOutOfOrder => 134,
-            CmeError::NsapiOrPtiAlreadyInUse => 135,
-            CmeError::RegularDeactivation => 136,
-            CmeError::QosNotAccepted => 137,
-            CmeError::CallCannotBeIdentified => 138,
-            CmeError::CsServiceTemporarilyUnavailable => 139,
-            CmeError::FeatureNotSupported => 140,
-            CmeError::SemanticErrorInTftOperation => 141,
-            CmeError::SyntacticalErrorInTftOperation => 142,
-            CmeError::UnknownPdpContext => 143,
-            CmeError::SemanticErrorsInPacketFilter => 144,
-            CmeError::SyntacticalErrorInPacketFilter => 145,
-            CmeError::PdpContextWithoutTftAlreadyActivated => 146,
-            CmeError::MulticastGroupMembershipTimeout => 147,
-            CmeError::GprsUnknown => 148,
-            CmeError::PdpAuthFailure => 149,
-            CmeError::InvalidMobileClass => 150,
-            CmeError::LastPdnDisconnectionNotAllowedLegacy => 151,
-            CmeError::LastPdnDisconnectionNotAllowed => 171,
-            CmeError::SemanticallyIncorrectMessage => 172,
-            CmeError::InvalidMandatoryInformation => 173,
-            CmeError::MessageTypeNotImplemented => 174,
-            CmeError::ConditionalIeError => 175,
-            CmeError::UnspecifiedProtocolError => 176,
-            CmeError::OperatorDeterminedBarring => 177,
-            CmeError::MaximumNumberOfBearersReached => 178,
-            CmeError::RequestedApnNotSupported => 179,
-            CmeError::RequestRejectedBcmViolation => 180,
-            CmeError::UnsupportedQciOr5QiValue => 181,
-            CmeError::UserDataViaControlPlaneCongested => 182,
-            CmeError::SmsProvidedViaGprsInRoutingArea => 183,
-            CmeError::InvalidPtiValue => 184,
-            CmeError::NoBearerActivated => 185,
-            CmeError::MessageNotCompatibleWithProtocolState => 186,
-            CmeError::RecoveryOnTimerExpiry => 187,
-            CmeError::InvalidTransactionIdValue => 188,
-            CmeError::ServiceOptionNotAuthorizedInPlmn => 189,
-            CmeError::NetworkFailureActivation => 190,
-            CmeError::ReactivationRequested => 191,
-            CmeError::Ipv4OnlyAllowed => 192,
-            CmeError::Ipv6OnlyAllowed => 193,
-            CmeError::SingleAddressBearersOnlyAllowed => 194,
-            CmeError::CollisionWithNetworkInitiatedRequest => 195,
-            CmeError::Ipv4V6OnlyAllowed => 196,
-            CmeError::NonIpOnlyAllowed => 197,
-            CmeError::BearerHandlingUnsupported => 198,
-            CmeError::ApnRestrictionIncompatible => 199,
-            CmeError::MultipleAccessToPdnConnectionNotAllowed => 200,
-            CmeError::EsmInformationNotReceived => 201,
-            CmeError::PdnConnectionNonexistent => 202,
-            CmeError::MultiplePdnConnectionSameApnNotAllowed => 203,
-            CmeError::SevereNetworkFailure => 204,
-            CmeError::InsufficientResourcesForSliceAndDnn => 205,
-            CmeError::UnsupportedSscMode => 206,
-            CmeError::InsufficientResourcesForSlice => 207,
-            CmeError::MessageTypeNotCompatibleWithProtocolState => 208,
-            CmeError::IeNotImplemented => 209,
-            CmeError::N1ModeNotAllowed => 210,
-            CmeError::RestrictedServiceArea => 211,
-            CmeError::LadnUnavailable => 212,
-            CmeError::MissingOrUnknownDnnInSlice => 213,
-            CmeError::NgksiAlreadyInUse => 214,
-            CmeError::PayloadNotForwarded => 215,
-            CmeError::Non3GppAccessTo5GcnNotAllowed => 216,
-            CmeError::ServingNetworkNotAuthorized => 217,
-            CmeError::DnnNotSupportedInSlice => 218,
-            CmeError::InsufficientUserPlaneResourcesForPduSessio => 219,
-            CmeError::OutOfLadnServiceArea => 220,
-            CmeError::PtiMismatch => 221,
-            CmeError::MaxDataRateForUserPlaneIntegrityTooLow => 222,
-            CmeError::SemanticErrorInQosOperation => 223,
-            CmeError::SyntacticalErrorInQosOperation => 224,
-            CmeError::InvalidMappedEpsBearerIdentity => 225,
-            CmeError::RedirectionTo5GcnRequired => 226,
-            CmeError::RedirectionToEpcRequired => 227,
-            CmeError::TemporarilyUnauthorizedForSnpn => 228,
-            CmeError::PermanentlyUnauthorizedForSnpn => 229,
-            CmeError::EthernetOnlyAllowed => 230,
-            CmeError::UnauthorizedForCag => 231,
-            CmeError::NoNetworkSlicesAvailable => 232,
-            CmeError::WirelineAccessAreaNotAllowed => 233,
-            CmeError::Reserved(error) | CmeError::ManufacturerSpecific(error) => error,
-        }
+        error as u16
+    }
+}
+
+impl TryFrom<RawCmeError> for CmeError {
+    type Error = RawCmeError;
+
+    fn try_from(error: RawCmeError) -> Result<Self, Self::Error> {
+        error.to_known().ok_or(error)
+    }
+}
+
+impl TryFrom<u16> for CmeError {
+    type Error = RawCmeError;
+
+    fn try_from(error: u16) -> Result<Self, Self::Error> {
+        RawCmeError(error).try_into()
     }
 }
 
 #[cfg(feature = "string_errors")]
 impl CmeError {
     pub const fn from_msg(s: &[u8]) -> Self {
+        use CmeError::*;
         // FIXME:
         match s {
-            b"Phone failure" => Self::PhoneFailure,
-            b"No connection to phone" => Self::NoConnection,
-            b"Phone-adaptor link reserved" => Self::LinkReserved,
-            b"Operation not allowed" => Self::NotAllowed,
-            b"Operation not supported" => Self::NotSupported,
-            b"SIM not inserted" => Self::SimNotInserted,
-            b"SIM PIN required" => Self::SimPin,
-            b"SIM PUK required" => Self::SimPuk,
-            b"SIM failure" => Self::SimFailure,
-            b"SIM busy" => Self::SimBusy,
-            b"SIM wrong" => Self::SimWrong,
-            b"Incorrect password" => Self::IncorrectPassword,
-            b"Not found" => Self::NotFound,
-            b"No network service" => Self::NoNetwork,
-            b"Network timeout" => Self::NetworkTimeout,
-            b"Incorrect parameters" => Self::IncorrectParameters,
-            _ => Self::Unknown,
+            b"Phone failure" => PhoneFailure,
+            b"No connection to phone" => NoConnection,
+            b"Phone-adaptor link reserved" => LinkReserved,
+            b"Operation not allowed" => NotAllowed,
+            b"Operation not supported" => NotSupported,
+            b"SIM not inserted" => SimNotInserted,
+            b"SIM PIN required" => SimPin,
+            b"SIM PUK required" => SimPuk,
+            b"SIM failure" => SimFailure,
+            b"SIM busy" => SimBusy,
+            b"SIM wrong" => SimWrong,
+            b"Incorrect password" => IncorrectPassword,
+            b"Not found" => NotFound,
+            b"No network service" => NoNetwork,
+            b"Network timeout" => NetworkTimeout,
+            b"Incorrect parameters" => IncorrectParameters,
+            _ => Unknown,
         }
+    }
+}
+
+#[cfg(feature = "string_errors")]
+impl RawCmeError {
+    pub const fn from_msg(s: &[u8]) -> Self {
+        Self(CmeError::from_msg(s) as u16)
     }
 }
 
 impl core::fmt::Display for CmeError {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-        match self {
-            Self::PhoneFailure => write!(f, "Phone failure"),
-            Self::NoConnection => write!(f, "No connection to phone"),
-            Self::LinkReserved => write!(f, "Phone-adaptor link reserved"),
-            Self::NotAllowed => write!(f, "Operation not allowed"),
-            Self::NotSupported => write!(f, "Operation not supported"),
-            Self::PhSimPin => write!(f, "PH-SIM PIN required"),
-            Self::PhFsimPin => write!(f, "PH-FSIM PIN required"),
-            Self::PhFsimPuk => write!(f, "PH-FSIM PUK required"),
-            Self::SimNotInserted => write!(f, "SIM not inserted"),
-            Self::SimPin => write!(f, "SIM PIN required"),
-            Self::SimPuk => write!(f, "SIM PUK required"),
-            Self::SimFailure => write!(f, "SIM failure"),
-            Self::SimBusy => write!(f, "SIM busy"),
-            Self::SimWrong => write!(f, "SIM wrong"),
-            Self::IncorrectPassword => write!(f, "Incorrect password"),
-            Self::SimPin2 => write!(f, "SIM PIN2 required"),
-            Self::SimPuk2 => write!(f, "SIM PUK2 required"),
-            Self::MemoryFull => write!(f, "Memory full"),
-            Self::InvalidIndex => write!(f, "Invalid index"),
-            Self::NotFound => write!(f, "Not found"),
-            Self::MemoryFailure => write!(f, "Memory failure"),
-            Self::TextTooLong => write!(f, "Text string too long"),
-            Self::InvalidChars => write!(f, "Invalid characters in text string"),
-            Self::DialStringTooLong => write!(f, "Dial string too long"),
-            Self::DialStringInvalid => write!(f, "Invalid characters in dial string"),
-            Self::NoNetwork => write!(f, "No network service"),
-            Self::NetworkTimeout => write!(f, "Network timeout"),
-            Self::NetworkNotAllowed => write!(f, "Network not allowed - emergency calls only"),
-            Self::NetworkPin => write!(f, "Network personalization PIN required"),
-            Self::NetworkPuk => write!(f, "Network personalization PUK required"),
-            Self::NetworkSubsetPin => write!(f, "Network subset personalization PIN required"),
-            Self::NetworkSubsetPuk => write!(f, "Network subset personalization PUK required"),
-            Self::ServicePin => write!(f, "Service provider personalization PIN required"),
-            Self::ServicePuk => write!(f, "Service provider personalization PUK required"),
-            Self::CorpPin => write!(f, "Corporate personalization PIN required"),
-            Self::CorpPuk => write!(f, "Corporate personalization PUK required"),
-            Self::HiddenKeyRequired => write!(f, "Hidden key required"),
-            Self::EapMethodNotSupported => write!(f, "EAP method not supported"),
-            Self::IncorrectParameters => write!(f, "Incorrect parameters"),
-            Self::CommandDisabled => write!(f, "Command disabled"),
-            Self::CommandAborted => write!(f, "Command aborted"),
-            Self::NotAttachedRestricted => write!(f, "Not attached] restricted"),
-            Self::NotAllowedEmergencyOnly => write!(f, "Not allowed] emergency only"),
-            Self::NotAllowedRestricted => write!(f, "Not allowed] restricted"),
-            Self::FixedDialNumberOnly => write!(f, "Fixed dial number only"),
-            Self::TemporarilyOutOfService => write!(f, "Temporarily out of service"),
-            Self::LanguageOrAlphabetNotSupported => write!(f, "Language or alphabet not supported"),
-            Self::UnexpectedDataValue => write!(f, "Unexpected data value"),
-            Self::SystemFailure => write!(f, "System failure"),
-            Self::DataMissing => write!(f, "Data missing"),
-            Self::CallBarred => write!(f, "Call barred"),
-            Self::MessageWaitingIndicationSubscriptionFailure => {
-                write!(f, "Message waiting indication subscription failure")
-            }
-            Self::Unknown => write!(f, "Unknown error"),
-            Self::ImsiUnknownInHss => write!(f, "IMSI unknown in HLR/HSS"),
-            Self::IllegalUe => write!(f, "Illegal MS/UE"),
-            Self::ImsiUnknownInVlr => write!(f, "IMSI unknown in VLR"),
-            Self::ImeiNotAccepted => write!(f, "IMEI not accepted"),
-            Self::IllegalMe => write!(f, "Illegal ME"),
-            Self::PsServicesNotAllowed => write!(f, "PS services not allowed"),
-            Self::PsAndNonPsServicesNotAllowed => write!(f, "PS and non-PS services not allowed"),
-            Self::UeIdentityNotDerivedFromNetwork => {
-                write!(f, "UE identity not derived from network")
-            }
-            Self::ImplicitlyDetached => write!(f, "Implicitly detached"),
-            Self::PlmnNotAllowed => write!(f, "PLMN not allowed"),
-            Self::AreaNotAllowed => write!(f, "Location/tracking area not allowed"),
-            Self::RoamingNotAllowedInArea => {
-                write!(f, "Roaming not allowed in this location/tracking area")
-            }
-            Self::PsServicesNotAllowedInPlmn => write!(f, "PS services not allowed in PLMN"),
-            Self::NoCellsInArea => write!(f, "No cells in location/tracking area"),
-            Self::MscTemporarilyNotReachable => write!(f, "MSC temporarily not reachable"),
-            Self::NetworkFailureAttach => write!(f, "Network failure (attach)"),
-            Self::CsDomainUnavailable => write!(f, "CS domain unavailable"),
-            Self::EsmFailure => write!(f, "ESM failure"),
-            Self::Congestion => write!(f, "Congestion"),
-            Self::MbmsBearerCapabilitiesInsufficientForService => {
-                write!(f, "MBMS bearer capabilities insufficient for service")
-            }
-            Self::NotAuthorizedForCsg => write!(f, "Not authorized for CSG"),
-            Self::InsufficientResources => write!(f, "Insufficient resources"),
-            Self::MissingOrUnknownApn => write!(f, "Missing or unknown APN"),
-            Self::UnknownPdpAddressOrType => write!(f, "Unknown PDP address or type"),
-            Self::UserAuthenticationFailed => write!(f, "User authentication failed"),
-            Self::ActivationRejectedByGgsnOrGw => write!(f, "Activation rejected by GGSN or GW"),
-            Self::ActivationRejectedUnspecified => write!(f, "Activation rejected (unspecified)"),
-            Self::ServiceOptionNotSupported => write!(f, "Service option not supported"),
-            Self::ServiceOptionNotSubscribed => {
-                write!(f, "Requested service option not subscribed")
-            }
-            Self::ServiceOptionOutOfOrder => write!(f, "Service option temporarily out of order"),
-            Self::NsapiOrPtiAlreadyInUse => write!(f, "NSAPI/PTI already in use"),
-            Self::RegularDeactivation => write!(f, "Regular deactivation"),
-            Self::QosNotAccepted => write!(f, "QoS not accepted"),
-            Self::CallCannotBeIdentified => write!(f, "Call cannot be identified"),
-            Self::CsServiceTemporarilyUnavailable => {
-                write!(f, "CS service temporarily unavailable")
-            }
-            Self::FeatureNotSupported => write!(f, "Feature not supported"),
-            Self::SemanticErrorInTftOperation => write!(f, "Semantic error in TFT operation"),
-            Self::SyntacticalErrorInTftOperation => write!(f, "Syntactical error in TFT operation"),
-            Self::UnknownPdpContext => write!(f, "Unknown PDP context"),
-            Self::SemanticErrorsInPacketFilter => write!(f, "Semantic error in packet filter"),
-            Self::SyntacticalErrorInPacketFilter => write!(f, "Syntactical error in packet filter"),
-            Self::PdpContextWithoutTftAlreadyActivated => {
-                write!(f, "PDP context without TFT already activated")
-            }
-            Self::MulticastGroupMembershipTimeout => {
-                write!(f, "Multicast group membership timeout")
-            }
-            Self::GprsUnknown => write!(f, "Unspecified GPRS error"),
-            Self::PdpAuthFailure => write!(f, "PDP authentication failure"),
-            Self::InvalidMobileClass => write!(f, "Invalid mobile class"),
-            Self::LastPdnDisconnectionNotAllowedLegacy => {
-                write!(f, "Last PDN disconnection not allowed (legacy)")
-            }
-            Self::LastPdnDisconnectionNotAllowed => write!(f, "Last PDN disconnection not allowed"),
-            Self::SemanticallyIncorrectMessage => write!(f, "Semantically incorrect message"),
-            Self::InvalidMandatoryInformation => write!(f, "Invalid mandatory information"),
-            Self::MessageTypeNotImplemented => write!(f, "Message type not implemented"),
-            Self::ConditionalIeError => write!(f, "Conditional IE error"),
-            Self::UnspecifiedProtocolError => write!(f, "Unspecified protocol error"),
-            Self::OperatorDeterminedBarring => write!(f, "Operator determined barring"),
-            Self::MaximumNumberOfBearersReached => {
-                write!(f, "Maximum number of PDP/bearer contexts reached")
-            }
-            Self::RequestedApnNotSupported => write!(f, "Requested APN not supported"),
-            Self::RequestRejectedBcmViolation => write!(f, "Rejected BCM violation"),
-            Self::UnsupportedQciOr5QiValue => write!(f, "Unsupported QCI/5QI value"),
-            Self::UserDataViaControlPlaneCongested => {
-                write!(f, "User data via control plane congested")
-            }
-            Self::SmsProvidedViaGprsInRoutingArea => {
-                write!(f, "SMS provided via GPRS in routing area")
-            }
-            Self::InvalidPtiValue => write!(f, "Invalid PTI value"),
-            Self::NoBearerActivated => write!(f, "No bearer activated"),
-            Self::MessageNotCompatibleWithProtocolState => {
-                write!(f, "Message not compatible with protocol state")
-            }
-            Self::RecoveryOnTimerExpiry => write!(f, "Recovery on timer expiry"),
-            Self::InvalidTransactionIdValue => write!(f, "Invalid transaction ID value"),
-            Self::ServiceOptionNotAuthorizedInPlmn => {
-                write!(f, "Service option not authorized in PLMN")
-            }
-            Self::NetworkFailureActivation => write!(f, "Network failure (activation)"),
-            Self::ReactivationRequested => write!(f, "Reactivation requested"),
-            Self::Ipv4OnlyAllowed => write!(f, "IPv4 only allowed"),
-            Self::Ipv6OnlyAllowed => write!(f, "IPv6 only allowed"),
-            Self::SingleAddressBearersOnlyAllowed => {
-                write!(f, "Single address bearers only allowed")
-            }
-            Self::CollisionWithNetworkInitiatedRequest => {
-                write!(f, "Collision with network initiated request")
-            }
-            Self::Ipv4V6OnlyAllowed => write!(f, "IPv4v6 only allowed"),
-            Self::NonIpOnlyAllowed => write!(f, "Non-IP only allowed"),
-            Self::BearerHandlingUnsupported => write!(f, "Bearer handling unsupported"),
-            Self::ApnRestrictionIncompatible => write!(f, "APN restriction incompatible"),
-            Self::MultipleAccessToPdnConnectionNotAllowed => {
-                write!(f, "Multiple access to PDN connection not allowed")
-            }
-            Self::EsmInformationNotReceived => write!(f, "ESM information not received"),
-            Self::PdnConnectionNonexistent => write!(f, "PDN connection nonexistent"),
-            Self::MultiplePdnConnectionSameApnNotAllowed => {
-                write!(f, "Multiple PDN connection to same APN not allowed")
-            }
-            Self::SevereNetworkFailure => write!(f, "Severe network failure"),
-            Self::InsufficientResourcesForSliceAndDnn => {
-                write!(f, "Insufficient resources for slice and DNN")
-            }
-            Self::UnsupportedSscMode => write!(f, "Unsupported SSC mode"),
-            Self::InsufficientResourcesForSlice => write!(f, "Insufficient resources for slice"),
-            Self::MessageTypeNotCompatibleWithProtocolState => {
-                write!(f, "Message type not compatible with protocol state")
-            }
-            Self::IeNotImplemented => write!(f, "IE not implemented"),
-            Self::N1ModeNotAllowed => write!(f, "N1 mode not allowed"),
-            Self::RestrictedServiceArea => write!(f, "Restricted service area"),
-            Self::LadnUnavailable => write!(f, "LADN unavailable"),
-            Self::MissingOrUnknownDnnInSlice => write!(f, "Missing or unknown DNN in slice"),
-            Self::NgksiAlreadyInUse => write!(f, "ngKSI already in use"),
-            Self::PayloadNotForwarded => write!(f, "Payload not forwarded"),
-            Self::Non3GppAccessTo5GcnNotAllowed => write!(f, "Non-3GPP access to 5GCN not allowed"),
-            Self::ServingNetworkNotAuthorized => write!(f, "Serving network not authorized"),
-            Self::DnnNotSupportedInSlice => write!(f, "DNN not supported in slice"),
-            Self::InsufficientUserPlaneResourcesForPduSessio => {
-                write!(f, "Insufficient user plane resources for PDU session")
-            }
-            Self::OutOfLadnServiceArea => write!(f, "Out of LADN service area"),
-            Self::PtiMismatch => write!(f, "PTI mismatch"),
-            Self::MaxDataRateForUserPlaneIntegrityTooLow => {
-                write!(f, "Max data rate for user plane integrity too low")
-            }
-            Self::SemanticErrorInQosOperation => write!(f, "Semantic error in QoS operation"),
-            Self::SyntacticalErrorInQosOperation => write!(f, "Syntactical error in QoS operation"),
-            Self::InvalidMappedEpsBearerIdentity => write!(f, "Invalid mapped EPS bearer identity"),
-            Self::RedirectionTo5GcnRequired => write!(f, "Redirection to 5GCN required"),
-            Self::RedirectionToEpcRequired => write!(f, "Redirection to EPC required"),
-            Self::TemporarilyUnauthorizedForSnpn => write!(f, "Temporarily unauthorized for SNPN"),
-            Self::PermanentlyUnauthorizedForSnpn => write!(f, "Permanently unauthorized for SNPN"),
-            Self::EthernetOnlyAllowed => write!(f, "Ethernet only allowed"),
-            Self::UnauthorizedForCag => write!(f, "Unauthorized for CAG"),
-            Self::NoNetworkSlicesAvailable => write!(f, "No network slices available"),
-            Self::WirelineAccessAreaNotAllowed => write!(f, "Wireline access area not allowed"),
-            Self::Reserved(error) => write!(f, "Unknown reserved error {error}"),
-            Self::ManufacturerSpecific(error) => write!(f, "Manufacturer specific error {error}"),
+        self.to_str().fmt(f)
+    }
+}
+
+impl core::fmt::Display for RawCmeError {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        match self.to_known() {
+            Some(error) => error.fmt(f),
+            None if self.is_reserved() => write!(f, "Unknown reserved error {}", self.0),
+            None => write!(f, "Manufacturer specific error {}", self.0),
         }
     }
 }
 
 #[cfg(feature = "defmt")]
-impl<'a> defmt::Format for CmeError {
+impl<'a> defmt::Format for RawCmeError {
     fn format(&self, f: defmt::Formatter) {
-        match self {
-            Self::PhoneFailure => defmt::write!(f, "Phone failure"),
-            Self::NoConnection => defmt::write!(f, "No connection to phone"),
-            Self::LinkReserved => defmt::write!(f, "Phone-adaptor link reserved"),
-            Self::NotAllowed => defmt::write!(f, "Operation not allowed"),
-            Self::NotSupported => defmt::write!(f, "Operation not supported"),
-            Self::PhSimPin => defmt::write!(f, "PH-SIM PIN required"),
-            Self::PhFsimPin => defmt::write!(f, "PH-FSIM PIN required"),
-            Self::PhFsimPuk => defmt::write!(f, "PH-FSIM PUK required"),
-            Self::SimNotInserted => defmt::write!(f, "SIM not inserted"),
-            Self::SimPin => defmt::write!(f, "SIM PIN required"),
-            Self::SimPuk => defmt::write!(f, "SIM PUK required"),
-            Self::SimFailure => defmt::write!(f, "SIM failure"),
-            Self::SimBusy => defmt::write!(f, "SIM busy"),
-            Self::SimWrong => defmt::write!(f, "SIM wrong"),
-            Self::IncorrectPassword => defmt::write!(f, "Incorrect password"),
-            Self::SimPin2 => defmt::write!(f, "SIM PIN2 required"),
-            Self::SimPuk2 => defmt::write!(f, "SIM PUK2 required"),
-            Self::MemoryFull => defmt::write!(f, "Memory full"),
-            Self::InvalidIndex => defmt::write!(f, "Invalid index"),
-            Self::NotFound => defmt::write!(f, "Not found"),
-            Self::MemoryFailure => defmt::write!(f, "Memory failure"),
-            Self::TextTooLong => defmt::write!(f, "Text string too long"),
-            Self::InvalidChars => defmt::write!(f, "Invalid characters in text string"),
-            Self::DialStringTooLong => defmt::write!(f, "Dial string too long"),
-            Self::DialStringInvalid => defmt::write!(f, "Invalid characters in dial string"),
-            Self::NoNetwork => defmt::write!(f, "No network service"),
-            Self::NetworkTimeout => defmt::write!(f, "Network timeout"),
-            Self::NetworkNotAllowed => {
-                defmt::write!(f, "Network not allowed - emergency calls only")
-            }
-            Self::NetworkPin => defmt::write!(f, "Network personalization PIN required"),
-            Self::NetworkPuk => defmt::write!(f, "Network personalization PUK required"),
-            Self::NetworkSubsetPin => {
-                defmt::write!(f, "Network subset personalization PIN required")
-            }
-            Self::NetworkSubsetPuk => {
-                defmt::write!(f, "Network subset personalization PUK required")
-            }
-            Self::ServicePin => defmt::write!(f, "Service provider personalization PIN required"),
-            Self::ServicePuk => defmt::write!(f, "Service provider personalization PUK required"),
-            Self::CorpPin => defmt::write!(f, "Corporate personalization PIN required"),
-            Self::CorpPuk => defmt::write!(f, "Corporate personalization PUK required"),
-            Self::HiddenKeyRequired => defmt::write!(f, "Hidden key required"),
-            Self::EapMethodNotSupported => defmt::write!(f, "EAP method not supported"),
-            Self::IncorrectParameters => defmt::write!(f, "Incorrect parameters"),
-            Self::CommandDisabled => defmt::write!(f, "Command disabled"),
-            Self::CommandAborted => defmt::write!(f, "Command aborted"),
-            Self::NotAttachedRestricted => defmt::write!(f, "Not attached] restricted"),
-            Self::NotAllowedEmergencyOnly => defmt::write!(f, "Not allowed] emergency only"),
-            Self::NotAllowedRestricted => defmt::write!(f, "Not allowed] restricted"),
-            Self::FixedDialNumberOnly => defmt::write!(f, "Fixed dial number only"),
-            Self::TemporarilyOutOfService => defmt::write!(f, "Temporarily out of service"),
-            Self::LanguageOrAlphabetNotSupported => {
-                defmt::write!(f, "Language or alphabet not supported")
-            }
-            Self::UnexpectedDataValue => defmt::write!(f, "Unexpected data value"),
-            Self::SystemFailure => defmt::write!(f, "System failure"),
-            Self::DataMissing => defmt::write!(f, "Data missing"),
-            Self::CallBarred => defmt::write!(f, "Call barred"),
-            Self::MessageWaitingIndicationSubscriptionFailure => {
-                defmt::write!(f, "Message waiting indication subscription failure")
-            }
-            Self::Unknown => defmt::write!(f, "Unknown error"),
-            Self::ImsiUnknownInHss => defmt::write!(f, "IMSI unknown in HLR/HSS"),
-            Self::IllegalUe => defmt::write!(f, "Illegal MS/UE"),
-            Self::ImsiUnknownInVlr => defmt::write!(f, "IMSI unknown in VLR"),
-            Self::ImeiNotAccepted => defmt::write!(f, "IMEI not accepted"),
-            Self::IllegalMe => defmt::write!(f, "Illegal ME"),
-            Self::PsServicesNotAllowed => defmt::write!(f, "PS services not allowed"),
-            Self::PsAndNonPsServicesNotAllowed => {
-                defmt::write!(f, "PS and non-PS services not allowed")
-            }
-            Self::UeIdentityNotDerivedFromNetwork => {
-                defmt::write!(f, "UE identity not derived from network")
-            }
-            Self::ImplicitlyDetached => defmt::write!(f, "Implicitly detached"),
-            Self::PlmnNotAllowed => defmt::write!(f, "PLMN not allowed"),
-            Self::AreaNotAllowed => defmt::write!(f, "Location/tracking area not allowed"),
-            Self::RoamingNotAllowedInArea => {
-                defmt::write!(f, "Roaming not allowed in this location/tracking area")
-            }
-            Self::PsServicesNotAllowedInPlmn => defmt::write!(f, "PS services not allowed in PLMN"),
-            Self::NoCellsInArea => defmt::write!(f, "No cells in location/tracking area"),
-            Self::MscTemporarilyNotReachable => defmt::write!(f, "MSC temporarily not reachable"),
-            Self::NetworkFailureAttach => defmt::write!(f, "Network failure (attach)"),
-            Self::CsDomainUnavailable => defmt::write!(f, "CS domain unavailable"),
-            Self::EsmFailure => defmt::write!(f, "ESM failure"),
-            Self::Congestion => defmt::write!(f, "Congestion"),
-            Self::MbmsBearerCapabilitiesInsufficientForService => {
-                defmt::write!(f, "MBMS bearer capabilities insufficient for service")
-            }
-            Self::NotAuthorizedForCsg => defmt::write!(f, "Not authorized for CSG"),
-            Self::InsufficientResources => defmt::write!(f, "Insufficient resources"),
-            Self::MissingOrUnknownApn => defmt::write!(f, "Missing or unknown APN"),
-            Self::UnknownPdpAddressOrType => defmt::write!(f, "Unknown PDP address or type"),
-            Self::UserAuthenticationFailed => defmt::write!(f, "User authentication failed"),
-            Self::ActivationRejectedByGgsnOrGw => {
-                defmt::write!(f, "Activation rejected by GGSN or GW")
-            }
-            Self::ActivationRejectedUnspecified => {
-                defmt::write!(f, "Activation rejected (unspecified)")
-            }
-            Self::ServiceOptionNotSupported => defmt::write!(f, "Service option not supported"),
-            Self::ServiceOptionNotSubscribed => {
-                defmt::write!(f, "Requested service option not subscribed")
-            }
-            Self::ServiceOptionOutOfOrder => {
-                defmt::write!(f, "Service option temporarily out of order")
-            }
-            Self::NsapiOrPtiAlreadyInUse => defmt::write!(f, "NSAPI/PTI already in use"),
-            Self::RegularDeactivation => defmt::write!(f, "Regular deactivation"),
-            Self::QosNotAccepted => defmt::write!(f, "QoS not accepted"),
-            Self::CallCannotBeIdentified => defmt::write!(f, "Call cannot be identified"),
-            Self::CsServiceTemporarilyUnavailable => {
-                defmt::write!(f, "CS service temporarily unavailable")
-            }
-            Self::FeatureNotSupported => defmt::write!(f, "Feature not supported"),
-            Self::SemanticErrorInTftOperation => {
-                defmt::write!(f, "Semantic error in TFT operation")
-            }
-            Self::SyntacticalErrorInTftOperation => {
-                defmt::write!(f, "Syntactical error in TFT operation")
-            }
-            Self::UnknownPdpContext => defmt::write!(f, "Unknown PDP context"),
-            Self::SemanticErrorsInPacketFilter => {
-                defmt::write!(f, "Semantic error in packet filter")
-            }
-            Self::SyntacticalErrorInPacketFilter => {
-                defmt::write!(f, "Syntactical error in packet filter")
-            }
-            Self::PdpContextWithoutTftAlreadyActivated => {
-                defmt::write!(f, "PDP context without TFT already activated")
-            }
-            Self::MulticastGroupMembershipTimeout => {
-                defmt::write!(f, "Multicast group membership timeout")
-            }
-            Self::GprsUnknown => defmt::write!(f, "Unspecified GPRS error"),
-            Self::PdpAuthFailure => defmt::write!(f, "PDP authentication failure"),
-            Self::InvalidMobileClass => defmt::write!(f, "Invalid mobile class"),
-            Self::LastPdnDisconnectionNotAllowedLegacy => {
-                defmt::write!(f, "Last PDN disconnection not allowed (legacy)")
-            }
-            Self::LastPdnDisconnectionNotAllowed => {
-                defmt::write!(f, "Last PDN disconnection not allowed")
-            }
-            Self::SemanticallyIncorrectMessage => {
-                defmt::write!(f, "Semantically incorrect message")
-            }
-            Self::InvalidMandatoryInformation => defmt::write!(f, "Invalid mandatory information"),
-            Self::MessageTypeNotImplemented => defmt::write!(f, "Message type not implemented"),
-            Self::ConditionalIeError => defmt::write!(f, "Conditional IE error"),
-            Self::UnspecifiedProtocolError => defmt::write!(f, "Unspecified protocol error"),
-            Self::OperatorDeterminedBarring => defmt::write!(f, "Operator determined barring"),
-            Self::MaximumNumberOfBearersReached => {
-                defmt::write!(f, "Maximum number of PDP/bearer contexts reached")
-            }
-            Self::RequestedApnNotSupported => defmt::write!(f, "Requested APN not supported"),
-            Self::RequestRejectedBcmViolation => defmt::write!(f, "Rejected BCM violation"),
-            Self::UnsupportedQciOr5QiValue => defmt::write!(f, "Unsupported QCI/5QI value"),
-            Self::UserDataViaControlPlaneCongested => {
-                defmt::write!(f, "User data via control plane congested")
-            }
-            Self::SmsProvidedViaGprsInRoutingArea => {
-                defmt::write!(f, "SMS provided via GPRS in routing area")
-            }
-            Self::InvalidPtiValue => defmt::write!(f, "Invalid PTI value"),
-            Self::NoBearerActivated => defmt::write!(f, "No bearer activated"),
-            Self::MessageNotCompatibleWithProtocolState => {
-                defmt::write!(f, "Message not compatible with protocol state")
-            }
-            Self::RecoveryOnTimerExpiry => defmt::write!(f, "Recovery on timer expiry"),
-            Self::InvalidTransactionIdValue => defmt::write!(f, "Invalid transaction ID value"),
-            Self::ServiceOptionNotAuthorizedInPlmn => {
-                defmt::write!(f, "Service option not authorized in PLMN")
-            }
-            Self::NetworkFailureActivation => defmt::write!(f, "Network failure (activation)"),
-            Self::ReactivationRequested => defmt::write!(f, "Reactivation requested"),
-            Self::Ipv4OnlyAllowed => defmt::write!(f, "IPv4 only allowed"),
-            Self::Ipv6OnlyAllowed => defmt::write!(f, "IPv6 only allowed"),
-            Self::SingleAddressBearersOnlyAllowed => {
-                defmt::write!(f, "Single address bearers only allowed")
-            }
-            Self::CollisionWithNetworkInitiatedRequest => {
-                defmt::write!(f, "Collision with network initiated request")
-            }
-            Self::Ipv4V6OnlyAllowed => defmt::write!(f, "IPv4v6 only allowed"),
-            Self::NonIpOnlyAllowed => defmt::write!(f, "Non-IP only allowed"),
-            Self::BearerHandlingUnsupported => defmt::write!(f, "Bearer handling unsupported"),
-            Self::ApnRestrictionIncompatible => defmt::write!(f, "APN restriction incompatible"),
-            Self::MultipleAccessToPdnConnectionNotAllowed => {
-                defmt::write!(f, "Multiple access to PDN connection not allowed")
-            }
-            Self::EsmInformationNotReceived => defmt::write!(f, "ESM information not received"),
-            Self::PdnConnectionNonexistent => defmt::write!(f, "PDN connection nonexistent"),
-            Self::MultiplePdnConnectionSameApnNotAllowed => {
-                defmt::write!(f, "Multiple PDN connection to same APN not allowed")
-            }
-            Self::SevereNetworkFailure => defmt::write!(f, "Severe network failure"),
-            Self::InsufficientResourcesForSliceAndDnn => {
-                defmt::write!(f, "Insufficient resources for slice and DNN")
-            }
-            Self::UnsupportedSscMode => defmt::write!(f, "Unsupported SSC mode"),
-            Self::InsufficientResourcesForSlice => {
-                defmt::write!(f, "Insufficient resources for slice")
-            }
-            Self::MessageTypeNotCompatibleWithProtocolState => {
-                defmt::write!(f, "Message type not compatible with protocol state")
-            }
-            Self::IeNotImplemented => defmt::write!(f, "IE not implemented"),
-            Self::N1ModeNotAllowed => defmt::write!(f, "N1 mode not allowed"),
-            Self::RestrictedServiceArea => defmt::write!(f, "Restricted service area"),
-            Self::LadnUnavailable => defmt::write!(f, "LADN unavailable"),
-            Self::MissingOrUnknownDnnInSlice => defmt::write!(f, "Missing or unknown DNN in slice"),
-            Self::NgksiAlreadyInUse => defmt::write!(f, "ngKSI already in use"),
-            Self::PayloadNotForwarded => defmt::write!(f, "Payload not forwarded"),
-            Self::Non3GppAccessTo5GcnNotAllowed => {
-                defmt::write!(f, "Non-3GPP access to 5GCN not allowed")
-            }
-            Self::ServingNetworkNotAuthorized => defmt::write!(f, "Serving network not authorized"),
-            Self::DnnNotSupportedInSlice => defmt::write!(f, "DNN not supported in slice"),
-            Self::InsufficientUserPlaneResourcesForPduSessio => {
-                defmt::write!(f, "Insufficient user plane resources for PDU session")
-            }
-            Self::OutOfLadnServiceArea => defmt::write!(f, "Out of LADN service area"),
-            Self::PtiMismatch => defmt::write!(f, "PTI mismatch"),
-            Self::MaxDataRateForUserPlaneIntegrityTooLow => {
-                defmt::write!(f, "Max data rate for user plane integrity too low")
-            }
-            Self::SemanticErrorInQosOperation => {
-                defmt::write!(f, "Semantic error in QoS operation")
-            }
-            Self::SyntacticalErrorInQosOperation => {
-                defmt::write!(f, "Syntactical error in QoS operation")
-            }
-            Self::InvalidMappedEpsBearerIdentity => {
-                defmt::write!(f, "Invalid mapped EPS bearer identity")
-            }
-            Self::RedirectionTo5GcnRequired => defmt::write!(f, "Redirection to 5GCN required"),
-            Self::RedirectionToEpcRequired => defmt::write!(f, "Redirection to EPC required"),
-            Self::TemporarilyUnauthorizedForSnpn => {
-                defmt::write!(f, "Temporarily unauthorized for SNPN")
-            }
-            Self::PermanentlyUnauthorizedForSnpn => {
-                defmt::write!(f, "Permanently unauthorized for SNPN")
-            }
-            Self::EthernetOnlyAllowed => defmt::write!(f, "Ethernet only allowed"),
-            Self::UnauthorizedForCag => defmt::write!(f, "Unauthorized for CAG"),
-            Self::NoNetworkSlicesAvailable => defmt::write!(f, "No network slices available"),
-            Self::WirelineAccessAreaNotAllowed => {
-                defmt::write!(f, "Wireline access area not allowed")
-            }
-            Self::Reserved(error) => defmt::write!(f, "Unknown reserved error {}", error),
-            Self::ManufacturerSpecific(error) => {
-                defmt::write!(f, "Manufacturer specific error {}", error)
-            }
+        match self.to_known() {
+            Some(error) => defmt::write!(f, "{}", error),
+            None if self.is_reserved() => defmt::write!(f, "Unknown reserved error {}", self.0),
+            None => defmt::write!(f, "Manufacturer specific error {}", self.0),
         }
     }
 }

@@ -230,7 +230,9 @@ pub use heapless;
 
 pub use config::Config;
 pub use digest::{AtDigester, AtDigester as DefaultDigester, DigestResult, Digester, Parser};
-pub use error::{CmeError, CmsError, ConnectionError, Error, InternalError};
+pub use error::{
+    CmeError, CmsError, ConnectionError, Error, InternalError, RawCmeError, RawCmsError,
+};
 pub use ingress::{AtatIngress, Error as IngressError, Ingress};
 pub use response::Response;
 pub use response_slot::ResponseSlot;
