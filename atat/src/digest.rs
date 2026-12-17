@@ -201,7 +201,9 @@ impl<P: Parser> Digester for AtDigester<P> {
 }
 
 pub mod parser {
-    use crate::error::{CmeError, CmsError, ConnectionError};
+    use crate::error::{CmeError, ConnectionError};
+    #[cfg(feature = "string_errors")]
+    use crate::error::{RawCmeError, RawCmsError};
 
     use super::{DigestResult, InternalError};
 
@@ -263,18 +265,14 @@ pub mod parser {
             // Matches the equivalent of regex: "\r\n\+CME ERROR:\s*(\d+)\r\n"
             map(numeric_error("\r\n+CME ERROR:"), |(error_code, len)| {
                 (
-                    DigestResult::Response(Err(InternalError::CmeError(CmeError::from(
-                        error_code,
-                    )))),
+                    DigestResult::Response(Err(InternalError::CmeError(error_code.into()))),
                     len,
                 )
             }),
             // Matches the equivalent of regex: "\r\n\+CMS ERROR:\s*(\d+)\r\n"
             map(numeric_error("\r\n+CMS ERROR:"), |(error_code, len)| {
                 (
-                    DigestResult::Response(Err(InternalError::CmsError(CmsError::from(
-                        error_code,
-                    )))),
+                    DigestResult::Response(Err(InternalError::CmsError(error_code.into()))),
                     len,
                 )
             }),
@@ -282,7 +280,7 @@ pub mod parser {
             #[cfg(feature = "string_errors")]
             map(string_error("\r\n+CME ERROR:"), |(error_msg, len)| {
                 (
-                    DigestResult::Response(Err(InternalError::CmeError(CmeError::from_msg(
+                    DigestResult::Response(Err(InternalError::CmeError(RawCmeError::from_msg(
                         error_msg,
                     )))),
                     len,
@@ -292,7 +290,7 @@ pub mod parser {
             #[cfg(feature = "string_errors")]
             map(string_error("\r\n+CMS ERROR:"), |(error_msg, len)| {
                 (
-                    DigestResult::Response(Err(InternalError::CmsError(CmsError::from_msg(
+                    DigestResult::Response(Err(InternalError::CmsError(RawCmsError::from_msg(
                         error_msg,
                     )))),
                     len,
@@ -301,7 +299,7 @@ pub mod parser {
             // Matches the equivalent of regex: "\r\nMODEM ERROR:\s*(\d+)\r\n"
             map(numeric_error("\r\nMODEM ERROR:"), |(_error_code, len)| {
                 (
-                    DigestResult::Response(Err(InternalError::CmeError(CmeError::Unknown))),
+                    DigestResult::Response(Err(InternalError::CmeError(CmeError::Unknown.into()))),
                     len,
                 )
             }),
@@ -317,7 +315,9 @@ pub mod parser {
             // Samsung Z810 may reply "NA" to report a not-available error
             map(recognize(tag("\r\nNA\r\n")), |tag: &[u8]| {
                 (
-                    DigestResult::Response(Err(InternalError::CmeError(CmeError::NotAllowed))),
+                    DigestResult::Response(Err(InternalError::CmeError(
+                        CmeError::NotAllowed.into(),
+                    ))),
                     tag.len(),
                 )
             }),
@@ -583,39 +583,43 @@ mod test {
             ),
             (
                 b"\r\n+CME ERROR: raspberry\r\n",
-                DigestResult::Response(Err(InternalError::CmeError(CmeError::Unknown))),
+                DigestResult::Response(Err(InternalError::CmeError(CmeError::Unknown.into()))),
                 25,
             ),
             (
                 b"\r\n+CME ERROR: 112\r\n",
-                DigestResult::Response(Err(InternalError::CmeError(CmeError::AreaNotAllowed))),
+                DigestResult::Response(Err(InternalError::CmeError(
+                    CmeError::AreaNotAllowed.into(),
+                ))),
                 19,
             ),
             (
                 b"\r\n+CME ERROR: \r\n",
-                DigestResult::Response(Err(InternalError::CmeError(CmeError::Unknown))),
+                DigestResult::Response(Err(InternalError::CmeError(CmeError::Unknown.into()))),
                 16,
             ),
             (b"\r\n+CME ERROR:\r\n", DigestResult::None, 0),
             (
                 b"\r\n+CMS ERROR: bananas\r\n",
-                DigestResult::Response(Err(InternalError::CmsError(CmsError::Unknown))),
+                DigestResult::Response(Err(InternalError::CmsError(CmsError::Unknown.into()))),
                 23,
             ),
             (
                 b"\r\n+CMS ERROR: 332\r\n",
-                DigestResult::Response(Err(InternalError::CmsError(CmsError::NetworkTimeout))),
+                DigestResult::Response(Err(InternalError::CmsError(
+                    CmsError::NetworkTimeout.into(),
+                ))),
                 19,
             ),
             (
                 b"\r\n+CMS ERROR: \r\n",
-                DigestResult::Response(Err(InternalError::CmsError(CmsError::Unknown))),
+                DigestResult::Response(Err(InternalError::CmsError(CmsError::Unknown.into()))),
                 16,
             ),
             (b"\r\n+CMS ERROR:\r\n", DigestResult::None, 0),
             (
                 b"\r\nMODEM ERROR: 5\r\n",
-                DigestResult::Response(Err(InternalError::CmeError(CmeError::Unknown))),
+                DigestResult::Response(Err(InternalError::CmeError(CmeError::Unknown.into()))),
                 18,
             ),
             (b"\r\nMODEM ERROR: apple\r\n", DigestResult::None, 0),
@@ -1009,7 +1013,7 @@ mod test {
 
         assert_eq!(
             res,
-            DigestResult::Response(Err(InternalError::CmeError(CmeError::Congestion)))
+            DigestResult::Response(Err(InternalError::CmeError(CmeError::Congestion.into())))
         );
         buf.rotate_left(bytes);
         buf.truncate(buf.len() - bytes);
@@ -1079,7 +1083,7 @@ mod test {
 
         assert_eq!(
             res,
-            DigestResult::Response(Err(InternalError::CmeError(CmeError::Congestion)))
+            DigestResult::Response(Err(InternalError::CmeError(CmeError::Congestion.into())))
         );
         buf.rotate_left(bytes);
         buf.truncate(buf.len() - bytes);
@@ -1104,7 +1108,7 @@ mod test {
 
         assert_eq!(
             res,
-            DigestResult::Response(Err(InternalError::CmeError(CmeError::NotAllowed)))
+            DigestResult::Response(Err(InternalError::CmeError(CmeError::NotAllowed.into())))
         );
         buf.rotate_left(bytes);
         buf.truncate(buf.len() - bytes);
@@ -1192,7 +1196,9 @@ mod test {
 
         assert_eq!(
             res,
-            DigestResult::Response(Err(InternalError::CmeError(CmeError::SimNotInserted)))
+            DigestResult::Response(Err(InternalError::CmeError(
+                CmeError::SimNotInserted.into()
+            )))
         );
         buf.rotate_left(bytes);
         buf.truncate(buf.len() - bytes);
