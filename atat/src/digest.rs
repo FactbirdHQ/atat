@@ -211,7 +211,7 @@ pub mod parser {
         branch::alt,
         bytes::streaming::tag,
         character::complete,
-        combinator::{eof, map, map_res, recognize},
+        combinator::{map, map_res, recognize},
         error::ParseError,
         sequence::tuple,
         IResult,
@@ -324,21 +324,19 @@ pub mod parser {
         ))(buf)
     }
 
+    /// Matches the equivalent of regex: "(^|.*[\r\n])[>@]\s*$"
+    ///
+    /// A prompt is always at the start of a line. Anywhere else, `>` and `@` are
+    /// part of a response or URC that has not been fully received yet.
     pub fn prompt_response(buf: &[u8]) -> IResult<&[u8], (DigestResult<'_>, usize)> {
-        for prompt in b">@" {
-            if let Ok((buf, ((prefix, p), ws, _))) = tuple((
-                take_until_including::<_, _, nom::error::Error<_>>(&[*prompt][..]),
-                complete::multispace0,
-                eof,
-            ))(buf)
-            {
-                return Ok((
-                    buf,
-                    (
-                        DigestResult::Prompt(*prompt),
-                        prefix.len() + p.len() + ws.len(),
-                    ),
-                ));
+        for prompt in *b">@" {
+            let start = (0..buf.len())
+                .find(|&i| buf[i] == prompt && (i == 0 || matches!(buf[i - 1], b'\r' | b'\n')));
+
+            if let Some(start) = start {
+                if buf[start + 1..].iter().all(u8::is_ascii_whitespace) {
+                    return Ok((&[], (DigestResult::Prompt(prompt), buf.len())));
+                }
             }
         }
         Err(nom::Err::Error(nom::error::Error::new(
@@ -1135,6 +1133,52 @@ mod test {
         assert_eq!((res, bytes), (DigestResult::Prompt(b'@'), 15));
         buf.rotate_left(bytes);
         buf.truncate(buf.len() - bytes);
+    }
+
+    /// The buffer can end at any byte of a message, so `>` and `@` within the
+    /// message must not be mistaken for a prompt.
+    #[test]
+    fn prompt_characters_in_partial_message() {
+        let tests: Vec<(&[u8], DigestResult)> = vec![
+            (
+                b"\r\n+CMGR: \"a@b.com, x > y\"\r\n\r\nOK\r\n",
+                DigestResult::Response(Ok(b"+CMGR: \"a@b.com, x > y\"")),
+            ),
+            (
+                b"\r\n<a>1</a>\r\n\r\nOK\r\n",
+                DigestResult::Response(Ok(b"<a>1</a>")),
+            ),
+            (
+                b"\r\n+UUSORD: \"a@b.com\",1\r\n",
+                DigestResult::Urc(b"+UUSORD: \"a@b.com\",1"),
+            ),
+        ];
+
+        let mut digester = AtDigester::<UrcTestParser>::new();
+
+        for (message, expected) in tests {
+            for end in 0..message.len() {
+                assert_eq!(
+                    digester.digest(&message[..end]),
+                    (DigestResult::None, 0),
+                    "{:?}",
+                    LossyStr(&message[..end])
+                );
+            }
+            assert_eq!(digester.digest(message), (expected, message.len()));
+        }
+    }
+
+    #[test]
+    fn prompt_at_line_start() {
+        let mut digester = AtDigester::<UrcTestParser>::new();
+
+        for buf in [&b">"[..], b"> ", b"\r\n>", b"\r\n> ", b"AT+X=\"a>b\"\r>"] {
+            assert_eq!(
+                digester.digest(buf),
+                (DigestResult::Prompt(b'>'), buf.len())
+            );
+        }
     }
 
     #[test]
