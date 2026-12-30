@@ -75,6 +75,9 @@ pub(crate) struct Deserializer<'a> {
     index: usize,
     struct_size_hint: Option<usize>,
     is_trailing_parsing: bool,
+    /// More comma separated values follow the one being parsed, so an
+    /// unquoted string ends at the next `,`.
+    more_values_follow: bool,
 }
 
 impl<'a> Deserializer<'a> {
@@ -84,6 +87,7 @@ impl<'a> Deserializer<'a> {
             index: 0,
             struct_size_hint: None,
             is_trailing_parsing: false,
+            more_values_follow: false,
         }
     }
 
@@ -181,7 +185,9 @@ impl<'a> Deserializer<'a> {
                 self.index = self.slice.len();
                 return Ok(&self.slice[start..]);
             } else if let Some(c) = self.peek() {
-                if (c as char).is_ascii() && c >= 32 {
+                if c == b',' && self.more_values_follow {
+                    return Ok(&self.slice[start..self.index]);
+                } else if (c as char).is_ascii() && c >= 32 {
                     self.eat_char();
                 } else {
                     return Err(Error::EofWhileParsingString);
@@ -932,6 +938,119 @@ mod tests {
                 date: String::try_from("23/11/21,13:31:39+04").unwrap(),
                 message: String::try_from("INFO,WWW\"\"a").unwrap(),
             })
+        );
+    }
+
+    #[test]
+    fn unquoted_string_fields() {
+        #[derive(Clone, Debug, Deserialize, PartialEq)]
+        pub struct SecurityData {
+            cert_type: String<2>,
+            internal_name: String<200>,
+            common_name: Option<String<100>>,
+            expiration_date: Option<String<100>>,
+        }
+
+        #[derive(Clone, Debug, Deserialize, PartialEq)]
+        pub struct Example {
+            a: String<8>,
+            b: String<8>,
+            c: String<80>,
+            d: String<4>,
+        }
+
+        #[derive(Clone, Debug, Deserialize, PartialEq)]
+        pub struct Inner {
+            s: String<8>,
+        }
+
+        #[derive(Clone, Debug, Deserialize, PartialEq)]
+        pub struct Outer {
+            inner: Inner,
+            n: u8,
+        }
+
+        assert_eq!(
+            crate::from_str("CA,\"MyRootCA\",\"IssuerRootCA\",\"2022/05/21 04:00:00\""),
+            Ok(SecurityData {
+                cert_type: String::try_from("CA").unwrap(),
+                internal_name: String::try_from("MyRootCA").unwrap(),
+                common_name: String::try_from("IssuerRootCA").ok(),
+                expiration_date: String::try_from("2022/05/21 04:00:00").ok(),
+            })
+        );
+
+        assert_eq!(
+            crate::from_str("+USECMNG: CA,\"MyRootCA\""),
+            Ok(SecurityData {
+                cert_type: String::try_from("CA").unwrap(),
+                internal_name: String::try_from("MyRootCA").unwrap(),
+                common_name: None,
+                expiration_date: None,
+            })
+        );
+
+        assert_eq!(
+            crate::from_str("+EXAMPLE: 42,-1,\"Test\",00F0"),
+            Ok(Example {
+                a: String::try_from("42").unwrap(),
+                b: String::try_from("-1").unwrap(),
+                c: String::try_from("Test").unwrap(),
+                d: String::try_from("00F0").unwrap(),
+            })
+        );
+
+        // The last field of a nested struct stops at the comma if the outer struct continues.
+        assert_eq!(
+            crate::from_str("+TEST: ab,7"),
+            Ok(Outer {
+                inner: Inner {
+                    s: String::try_from("ab").unwrap(),
+                },
+                n: 7,
+            })
+        );
+
+        // A value that does not fit is still an error.
+        assert!(crate::from_str::<SecurityData>("CAB,\"MyRootCA\"").is_err());
+    }
+
+    #[test]
+    fn unquoted_string_last_field() {
+        #[derive(Clone, Debug, Deserialize, PartialEq)]
+        pub struct Single {
+            s: String<16>,
+        }
+
+        #[derive(Clone, Debug, Deserialize, PartialEq)]
+        pub struct Last {
+            n: u8,
+            s: String<16>,
+        }
+
+        // An unquoted string that is the last value still takes the rest of the line.
+        assert_eq!(
+            crate::from_str("+TEST: a,b,c"),
+            Ok(Single {
+                s: String::try_from("a,b,c").unwrap(),
+            })
+        );
+
+        assert_eq!(
+            crate::from_str("+TEST: 1,a,b"),
+            Ok(Last {
+                n: 1,
+                s: String::try_from("a,b").unwrap(),
+            })
+        );
+
+        assert_eq!(
+            crate::from_str("+TEST: 1,a,b"),
+            Ok(heapless::Vec::<Last, 4>::from_slice(&[Last {
+                n: 1,
+                s: String::try_from("a,b").unwrap(),
+            }])
+            .unwrap())
         );
     }
 
